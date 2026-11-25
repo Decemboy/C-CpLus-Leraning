@@ -1,0 +1,9 @@
+# 编译产物
+*.exe
+*.o
+*.obj
+*.ilk
+*.pdb
+
+# 崩溃转储
+*.stackdump
