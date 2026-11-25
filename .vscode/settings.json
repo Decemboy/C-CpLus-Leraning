@@ -1,19 +1,46 @@
 {
-    // 编码设置，彻底解决中文乱码
+    // ============================================================
+    // 一、编码：源文件 + 编辑器 + 终端 + 运行 全链路 UTF-8
+    // ============================================================
     "files.encoding": "utf8",
+    // 固定按 UTF-8 打开/保存，不再自动猜成 GBK
+    "files.autoGuessEncoding": false,
+
+    // ============================================================
+    // 二、集成终端：cmd 启动时就切到 65001(UTF-8)
+    // ============================================================
     "terminal.integrated.defaultProfile.windows": "Command Prompt",
     "terminal.integrated.profiles.windows": {
         "Command Prompt": {
             "path": "C:\\Windows\\System32\\cmd.exe",
-            "args": []
+            "args": [
+                "/k",
+                "chcp 65001 >nul"
+            ]
         }
     },
-    // C/C++格式化配置，代码风格统一
+
+    // ============================================================
+    // 三、Code Runner：独立 cmd 窗口运行（UTF-8 编译 + 窗口内切 65001）
+    // ============================================================
+    // 关键：保留独立 cmd 窗口（runInTerminal=false 时用 start 弹窗）
+    "code-runner.runInTerminal": false,
+    "code-runner.saveFileBeforeRun": true,
+    "code-runner.fileDirectoryAsCwd": true,
+    "code-runner.showExecutionMessage": false,
+    // 编译统一 UTF-8；start 出的独立窗口里先 chcp 65001，再运行程序
+    "code-runner.executorMap": {
+        "c": "cd /d $dir && gcc -finput-charset=UTF-8 -fexec-charset=UTF-8 $fileName -o $fileNameWithoutExt.exe && start \"\" cmd /k \"chcp 65001>nul && $fileNameWithoutExt.exe\"",
+        "cpp": "cd /d $dir && g++ -finput-charset=UTF-8 -fexec-charset=UTF-8 $fileName -o $fileNameWithoutExt.exe && start \"\" cmd /k \"chcp 65001>nul && $fileNameWithoutExt.exe\""
+    },
+
+    // ============================================================
+    // 四、C/C++ 代码风格与编辑体验
+    // ============================================================
     "C_Cpp.formatting": "clangFormat",
     "C_Cpp.clang_format_style": "Google",
     "editor.formatOnSave": true,
     "editor.formatOnType": true,
-    // 代码自动补全优化
     "editor.quickSuggestions": {
         "other": "on",
         "comments": "off",
@@ -21,16 +48,9 @@
     },
     "editor.suggestOnTriggerCharacters": true,
     "editor.acceptSuggestionOnEnter": "on",
-    // 括号自动补全和高亮
     "editor.autoClosingBrackets": "always",
     "editor.bracketPairColorization.enabled": true,
     "editor.guides.bracketPairs": "active",
-    // 自动保存
     "files.autoSave": "afterDelay",
-    "files.autoSaveDelay": 1000,
-    "code-runner.executorMap": {
-    "c": "cd $dir && gcc $fileName -o $fileNameWithoutExt.exe && start cmd /k $fileNameWithoutExt.exe",
-    "cpp": "cd $dir && g++ $fileName -o $fileNameWithoutExt.exe && start cmd /k $fileNameWithoutExt.exe"
-},
-"code-runner.runInTerminal": false
+    "files.autoSaveDelay": 1000
 }

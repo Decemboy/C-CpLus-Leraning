@@ -1,5 +1,3 @@
-# 隐藏 VS Code 配置文件
-.vscode/
 *.exe
 *.o
 *.obj

@@ -1,13 +1,20 @@
 {
     "version": "2.0.0",
     "tasks": [
+        // ============================================================
+        // 调试构建：输出 temp_debug.exe（供 launch.json 的 F5 调试使用）
+        // 说明：gcc 统一处理 .c 和 .cpp；-lstdc++ 让 C++ 代码也能正常链接
+        //       -finput-charset / -fexec-charset 固定 UTF-8，避免中文常量乱码
+        //       -include .vscode/utf8_console.h：程序启动时自动把控制台切到 65001
+        // ============================================================
         {
             "type": "shell",
-            "label": "C/C++ 一键编译运行(Debug)",
+            "label": "C/C++ 编译(Debug)",
             "command": "cmd",
             "args": [
+                "/d",
                 "/c",
-                "chcp 65001 >nul && gcc -g \"${file}\" -o \"${fileDirname}\\temp_debug.exe\""
+                "chcp 65001 >nul && gcc -g -finput-charset=UTF-8 -fexec-charset=UTF-8 -include \"${workspaceFolder}\\.vscode\\utf8_console.h\" \"${file}\" -o \"${fileDirname}\\temp_debug.exe\" -lstdc++"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
@@ -18,15 +25,24 @@
             "group": {
                 "kind": "build",
                 "isDefault": false
+            },
+            "presentation": {
+                "reveal": "silent",
+                "panel": "dedicated",
+                "clear": true
             }
         },
+        // ============================================================
+        // 发布构建：-O2 优化，输出 temp_release.exe
+        // ============================================================
         {
             "type": "shell",
-            "label": "C/C++ 一键编译运行(Release)",
+            "label": "C/C++ 编译(Release)",
             "command": "cmd",
             "args": [
+                "/d",
                 "/c",
-                "chcp 65001 >nul && gcc \"${file}\" -O2 -o \"${fileDirname}\\temp_release.exe\""
+                "chcp 65001 >nul && gcc -O2 -finput-charset=UTF-8 -fexec-charset=UTF-8 -include \"${workspaceFolder}\\.vscode\\utf8_console.h\" \"${file}\" -o \"${fileDirname}\\temp_release.exe\" -lstdc++"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
@@ -37,41 +53,66 @@
             "group": {
                 "kind": "build",
                 "isDefault": false
+            },
+            "presentation": {
+                "reveal": "silent",
+                "panel": "dedicated",
+                "clear": true
             }
         },
+        // ============================================================
+        // 调试结束后的清理任务（文件不存在时也不会报错）
+        // ============================================================
         {
             "type": "shell",
             "label": "清理调试文件",
             "command": "cmd",
             "args": [
+                "/d",
                 "/c",
-                "del /f /q \"${fileDirname}\\temp_debug.exe\" 2>nul"
+                "if exist \"${fileDirname}\\temp_debug.exe\" del /f /q \"${fileDirname}\\temp_debug.exe\""
             ],
-            "problemMatcher": []
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "silent"
+            }
         },
         {
             "type": "shell",
             "label": "清理发布文件",
             "command": "cmd",
             "args": [
+                "/d",
                 "/c",
-                "del /f /q \"${fileDirname}\\temp_release.exe\" 2>nul"
+                "if exist \"${fileDirname}\\temp_release.exe\" del /f /q \"${fileDirname}\\temp_release.exe\""
             ],
-            "problemMatcher": []
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "silent"
+            }
         },
+        // ============================================================
+        // 默认生成任务（Ctrl+Shift+B）：编译到当前文件同目录
+        // 同样支持 .c / .cpp，全部 UTF-8
+        // ============================================================
         {
             "type": "cppbuild",
-            "label": "C/C++: g++.exe 生成活动文件",
-            "command": "C:/mingw64/bin/g++.exe",
+            "label": "C/C++: MinGW 生成活动文件(UTF-8)",
+            "command": "C:/mingw64/bin/gcc.exe",
             "args": [
                 "-fdiagnostics-color=always",
                 "-g",
+                "-finput-charset=UTF-8",
+                "-fexec-charset=UTF-8",
+                "-include",
+                "${workspaceFolder}\\.vscode\\utf8_console.h",
                 "${file}",
                 "-o",
-                "${fileDirname}\\${fileBasenameNoExtension}.exe"
+                "${fileDirname}\\${fileBasenameNoExtension}.exe",
+                "-lstdc++"
             ],
             "options": {
-                "cwd": "C:/mingw64/bin"
+                "cwd": "${fileDirname}"
             },
             "problemMatcher": [
                 "$gcc"
@@ -80,7 +121,7 @@
                 "kind": "build",
                 "isDefault": true
             },
-            "detail": "调试器生成的任务。"
+            "detail": "MinGW gcc（兼容 .c 与 .cpp），UTF-8 编码，输出到当前文件所在目录"
         }
     ]
 }

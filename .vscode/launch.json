@@ -1,12 +1,16 @@
 {
-    // 使用 VS Code launch.json 格式
     "version": "0.2.0",
     "configurations": [
+        // ============================================================
+        // Debug 调试：gcc -g 编译 temp_debug.exe，程序在独立 cmd 窗口中运行
+        // externalConsole=true → 保留独立黑窗；exe 由 -include utf8_console.h
+        // 在启动时自动切到 65001，所以中文正常显示，scanf/cin 也能在该窗口输入
+        // ============================================================
         {
-            "name": "C/C++ 一键调试(Debug)",
+            "name": "C/C++ 调试(Debug)",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${fileDirname}\\temp_debug.exe", // 这里改了
+            "program": "${fileDirname}\\temp_debug.exe",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${fileDirname}",
@@ -15,14 +19,17 @@
             "MIMode": "gdb",
             "miDebuggerPath": "C:\\mingw64\\bin\\gdb.exe",
             "internalConsoleOptions": "neverOpen",
-            "preLaunchTask": "C/C++ 一键编译运行(Debug)",
-            "postDebugTask": "清理调试文件" // 新增
+            "preLaunchTask": "C/C++ 编译(Debug)",
+            "postDebugTask": "清理调试文件"
         },
+        // ============================================================
+        // Release 调试：gcc -O2 编译 temp_release.exe，同样在独立 cmd 窗口运行
+        // ============================================================
         {
-            "name": "C/C++ 一键调试(Release)",
+            "name": "C/C++ 调试(Release)",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${fileDirname}\\temp_release.exe", // 这里改了
+            "program": "${fileDirname}\\temp_release.exe",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${fileDirname}",
@@ -31,8 +38,8 @@
             "MIMode": "gdb",
             "miDebuggerPath": "C:\\mingw64\\bin\\gdb.exe",
             "internalConsoleOptions": "neverOpen",
-            "preLaunchTask": "C/C++ 一键编译运行(Release)",
-            "postDebugTask": "清理发布文件" // 新增
+            "preLaunchTask": "C/C++ 编译(Release)",
+            "postDebugTask": "清理发布文件"
         }
     ]
 }
