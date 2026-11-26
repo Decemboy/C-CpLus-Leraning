@@ -1,216 +1,338 @@
+/*
+ * 单链表 —— 带头结点完整操作版
+ * ------------------------------------------------------------
+ * 为什么用“头结点”（dummy head）：
+ *   1. 头插、头删不用单独改 head 指针
+ *   2. 空表和非空表操作统一
+ *   3. 插入/删除时总能找到前驱结点
+ *
+ * 知识点：
+ *   - 按位置访问 O(n)
+ *   - 已知前驱时插入/删除 O(1)
+ *   - 头插 O(1)，尾插维护 tail 时 O(1)
+ *   - 原地反转 O(n) / O(1)
+ *   - 快慢指针求中间结点
+ *
+ * 易错点：
+ *   - 删除结点后要 free，不能只改指针
+ *   - 反转后 head->next 要指向新的首结点
+ *   - 遍历时先保存 next，再释放当前结点
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
-//Node 节点
-//在实现链表之前，先确定表中的某一个节点类型
-typedef struct  MyNode //typedef作用是把MyNode重命名为NODE
-{
-  int data;//节点存储的核心数据（此处为整型，可根据需求修改为字符、结构体等）
-  struct MyNode* pNext;//指向下一个节点的指针，是链表 “链式” 的核心 —— 通过指针连接多个节点，最后一个节点的pNext为NULL
-  //插入和删除是链表的核心操作，而这些操作的本质就是修改 pNext 的指向
-}NODE;
-//单向链表整体结构定义
-typedef struct LinkLsit{
-  NODE* pHead;//指向链表第一个节点（头节点）的指针 空链表时为NULL
-  NODE* pEnd;//指向链表最后一个节点（尾节点）的指针 空链表时为NULL
-  int length;//记录链表的节点总数（长度） 避免每次统计长度都遍历链表 提升效率
-} LL;
-//创建单链表
-LL* initList(){  //init 初始化 
-    LL* pTemp = (LL*)malloc(sizeof(LL)); 
-    //pTemp的作用 你要销毁链表 必须一个一个节点释放内存 但释放之前 你必须先把下一个节点的地址保存下来
-    //调用malloc分配一块大小为LL结构体的内存 用于存储链表的管理信息（头指针 尾指针 长度）
-    if(NULL==pTemp ){  
-      return NULL;
-    }
-    //检查内存分配是否成功（如内存不足时malloc返回NULL） 失败则直接返回NULL 避免后续操作出错 
-    //因为malloc分配的内存随机垃圾值，所以需要检查分配是否成功
-    pTemp->pHead = NULL;
-    pTemp->pEnd = NULL;
-    //空链表没有任何节点 因此头指针 尾指针都置为NULL
-    pTemp->length = 0;
-    //空链表长度为0
-    return pTemp;
-    //返回初始化完成的链表管理结构指针
-}
-//创建链表的一个节点
-//创建一个存储指定数据的链表节点，返回节点指针
-NODE* initNode(int data) { 
-    NODE* pTemp = (NODE*)malloc(sizeof(NODE)); 
-    //为单个节点分配内存（大小为NODE结构体）
-    if(NULL==pTemp){
-      return NULL;
-    }
-    //依旧判断是否分配成功
-    pTemp->data = data;
-    //将传入的data赋值给节点的data成员 完成数据存储
-    pTemp->pNext = NULL;
-    //新节点默认不指向任何节点（后续可通过指针修改 连接到链表中）
-    return pTemp;
-    //返回创建好的新节点指针
-}
-//链表的死亡
-void delList(LL**pList ){ //链表管理结构的二级指针
-    if(NULL==*pList){
-      printf("链表不存在\n");
-      return;
-      //检查链表是否存在（若*pList为NULL 说明链表已销毁或未创建） 直接返回并提示
-      //*pList = main 函数里那个链表指针本身
-    }
-    NODE* pTemp = NULL;
-    //定义临时指针 用于保存待释放的节点地址
-    while((*pList)->pHead){
-      //循环条件 头指针不为NULL（链表还有节点）
-      //利用循环遍历链表
-      pTemp = (*pList)->pHead;
-      //保存当前头节点的地址
-      (*pList)->pHead = (*pList)->pHead->pNext;
-      //将头指针指向下一个节点（链表 “头移”）
-      free(pTemp);
-      //释放原头节点的内存
-    }
-    free(*pList);
-    //释放链表管理结构的内存
-    *pList = NULL;
-    //将原链表指针置为NULL 避免后续误操作（野指针）
-}
-//这里是在尾部添加 append 附加
-void appendList(LL*pList,int val){ 
-    if(NULL==pList ){
-      printf("链表不存在 ，无法添加\n");
-      return;
-    }
-    //创建新节点
-    NODE* pTemp = initNode(val);
-    if(NULL==pTemp){
-      printf("节点分配失败，无法添加\n");
-      return;
-    }
-    if(NULL==pList->pHead){//空链表
-    pList->pHead = pList->pEnd = pTemp;//空链表中追加节点，既是头也是尾
-    }
-    //非空链表 链表尾节点next指向新节点 更新尾节点
-    else {
-    pList->pEnd->pNext = pTemp;
-    pList->pEnd = pTemp;
-    }
-    //链表长度加一
-    pList->length++;
-}
-//指定下标插入节点
-void insertList(LL*pList,int idx,int val){ ////insert 插入 idx 是插入的位置 index指针 索引
-    //依旧分情况讨论
-    if(NULL==pList ){
-    printf("链表不存在 ，无法插入\n");
-    return;
-    }
-    NODE* pTemp = initNode(val);
-    if(NULL==pTemp){
-    printf("节点分配失败，无法添加\n");
-    return;
-    }
-    //在链表存在的情况下 进行节点的插入 讨论插入时的情况
-    if(idx>=pList->length){//插入的下标超出元素的个数，直接在尾部
-    pList->pEnd->pNext = pTemp;
-    pList->pEnd = pTemp;
-    }
-    else if(idx<=0){//插入的下标小于等于0，在头节点插入
-    pTemp->pNext = pList->pHead;
-    pList->pHead = pTemp;
-    }
-    else{//中间插入（头尾间）
-    NODE* pInsertNode = pList->pHead;//找插入的节点
-    for (int i = 0; i < idx - 1;i++){//循环停在插入位置的前面
-    pInsertNode = pInsertNode->pNext;
-    }
-    pTemp->pNext = pInsertNode->pNext;
-    pInsertNode->pNext = pTemp;
+
+typedef struct Node {
+  int data;
+  struct Node *next;
+} Node;
+
+typedef struct {
+  Node *head; /* 头结点，不存有效数据 */
+  int length;
+} SinglyList;
+
+/* ------------------------- 初始化与销毁 ------------------------- */
+
+int list_init(SinglyList *list) {
+  if (list == NULL) {
+    return 0;
   }
-    //链表长度加一 因为你添加新节点了
-    pList->length++;
-}
-//对节点的删除
-void deleteNode(LL*pList,int idx){
-    if(NULL==pList||0==pList->length ){
-    printf("链表不存在 ，无法删除\n");
-    return;
-    }
-    //检查删除的下标是否合法
-    if(idx<0||idx>=pList->length){
-    printf("删除位置错误\n");
-    return;
-    }
-    //保持待删除位置的节点
-    NODE* pTemp = NULL;
-    //删除头节点
-    if(0==idx){
-    pTemp = pList->pHead;//保留原头节点
-    pList->pHead = pList->pHead->pNext;//头指针移到下一个节点
-    }
-    //删除中间/尾部节点
-    else{
-    NODE* pCurNode = pList->pHead;
-    //找到删除位置的前一个节点
-    for (int i = 0; i < idx - 1;i++){
-    pCurNode = pCurNode->pNext;
-    }
-    pTemp = pCurNode->pNext;//保存待删节点
-    pCurNode->pNext= pTemp->pNext;//前节点next跳过待删除节点
-    //特殊情况 删除的是尾节点->更新pEnd指针
-    if(NULL==pCurNode->pNext){
-      pList->pEnd = pCurNode;
-    }
-    }
-    //释放待删除节点的内存
-    free(pTemp);
-    //节点删除 链表长度减一
-    pList->length--;
-}
-//查找指定位置数据 返回下标为idx的节点数据
-int findData(LL*pList,int idx){
-    // 先检查链表是否存在
-    if (NULL == pList) {
-    printf("链表不存在，无法查找\n");
-    return -1;
-    }
-    // 再检查链表是否为空
-    if (pList->length == 0) {
-    printf("链表为空，无法查找\n");
-    return -1;
-    }
-    // 最后检查下标合法性
-    if (idx < 0 || idx >= pList->length) {
-    return -1;
-    }
-    NODE* pTemp = pList->pHead;
-    //遍历到指定下标节点
-    for (int i = 0; i < idx;i++){
-      pTemp = pTemp->pNext;
-    }
-    return pTemp->data;
+  list->head = (Node *)malloc(sizeof(Node));
+  if (list->head == NULL) {
+    list->length = 0;
+    return 0;
   }
-int main(void){
-  LL*pList=initList();
-  //调用initList创建空链表 指针赋值给pList
-  if(NULL==pList){
-    printf("链表创建不成功\n");
-    return -1; //非0即为真，不存在返回-1 假的
-    //检查链表创建是否成功 失败则打印提示并退出程序
+  list->head->data = 0;
+  list->head->next = NULL;
+  list->length = 0;
+  return 1;
+}
+
+void list_destroy(SinglyList *list) {
+  if (list == NULL) {
+    return;
   }
-  //尾部追加
-  appendList(pList, 1);
-  appendList(pList, 2);
-  //指定位置增加
-  insertList(pList, 9, 999);
-  insertList(pList, -2, 666);
-  insertList(pList, 2, 123);
-  //删除操作
-  deleteNode(pList, 0);
-  deleteNode(pList, 3);
-  deleteNode(pList, 1);
-  //查找指定位置数据
-  int n = findData(pList, 1);
-  printf("下标 1 的数据：%d\n", n);
-  delList(&pList);
-  //调用delList销毁链表（传入pList的地址 因为函数需要二级指针）
-  return 0; 
+  Node *cur = list->head;
+  while (cur != NULL) {
+    Node *next = cur->next;
+    free(cur);
+    cur = next;
+  }
+  list->head = NULL;
+  list->length = 0;
+}
+
+void list_clear(SinglyList *list) {
+  if (list == NULL || list->head == NULL) {
+    return;
+  }
+  Node *cur = list->head->next;
+  while (cur != NULL) {
+    Node *next = cur->next;
+    free(cur);
+    cur = next;
+  }
+  list->head->next = NULL;
+  list->length = 0;
+}
+
+int list_empty(const SinglyList *list) {
+  return list == NULL || list->length == 0;
+}
+
+int list_size(const SinglyList *list) { return list == NULL ? 0 : list->length; }
+
+/* ------------------------- 查找结点 ------------------------- */
+
+/* 返回下标为 index 的结点；index 从 0 开始 */
+static Node *node_at(const SinglyList *list, int index) {
+  if (list == NULL || index < 0 || index >= list->length) {
+    return NULL;
+  }
+  Node *cur = list->head->next;
+  for (int i = 0; i < index; ++i) {
+    cur = cur->next;
+  }
+  return cur;
+}
+
+/* 返回下标 index 的前驱结点；index 合法范围 0..length */
+static Node *prev_at(const SinglyList *list, int index) {
+  Node *prev = list->head;
+  for (int i = 0; i < index; ++i) {
+    prev = prev->next;
+  }
+  return prev;
+}
+
+/* ------------------------- 插入 ------------------------- */
+
+/*
+ * 在下标 index 插入 value。
+ * index == 0 头插；index == length 尾插。
+ */
+int list_insert(SinglyList *list, int index, int value) {
+  if (list == NULL || list->head == NULL || index < 0 || index > list->length) {
+    return 0;
+  }
+  Node *prev = prev_at(list, index);
+  Node *node = (Node *)malloc(sizeof(Node));
+  if (node == NULL) {
+    return 0;
+  }
+  node->data = value;
+  node->next = prev->next;
+  prev->next = node;
+  list->length++;
+  return 1;
+}
+
+int list_push_front(SinglyList *list, int value) { return list_insert(list, 0, value); }
+
+int list_push_back(SinglyList *list, int value) {
+  return list == NULL ? 0 : list_insert(list, list->length, value);
+}
+
+/* ------------------------- 删除 ------------------------- */
+
+/* 删除下标 index 的结点，值写入 out_value（可为 NULL） */
+int list_delete(SinglyList *list, int index, int *out_value) {
+  if (list == NULL || list->head == NULL || index < 0 || index >= list->length) {
+    return 0;
+  }
+  Node *prev = prev_at(list, index);
+  Node *target = prev->next;
+  if (out_value != NULL) {
+    *out_value = target->data;
+  }
+  prev->next = target->next;
+  free(target);
+  list->length--;
+  return 1;
+}
+
+/* 删除第一个值为 value 的结点，返回原下标；找不到返回 -1 */
+int list_remove_value(SinglyList *list, int value) {
+  if (list == NULL || list->head == NULL) {
+    return -1;
+  }
+  Node *prev = list->head;
+  while (prev->next != NULL) {
+    if (prev->next->data == value) {
+      Node *target = prev->next;
+      int index = 0;
+      for (Node *p = list->head->next; p != target; p = p->next) {
+        index++;
+      }
+      prev->next = target->next;
+      free(target);
+      list->length--;
+      return index;
+    }
+    prev = prev->next;
+  }
+  return -1;
+}
+
+/* ------------------------- 访问与查找 ------------------------- */
+
+int list_get(const SinglyList *list, int index, int *out_value) {
+  if (out_value == NULL) {
+    return 0;
+  }
+  Node *node = node_at(list, index);
+  if (node == NULL) {
+    return 0;
+  }
+  *out_value = node->data;
+  return 1;
+}
+
+int list_set(SinglyList *list, int index, int value) {
+  Node *node = node_at(list, index);
+  if (node == NULL) {
+    return 0;
+  }
+  node->data = value;
+  return 1;
+}
+
+/* 按值查找第一个匹配结点，返回下标；找不到返回 -1 */
+int list_find(const SinglyList *list, int value) {
+  if (list == NULL || list->head == NULL) {
+    return -1;
+  }
+  int index = 0;
+  for (Node *cur = list->head->next; cur != NULL; cur = cur->next, ++index) {
+    if (cur->data == value) {
+      return index;
+    }
+  }
+  return -1;
+}
+
+/* ------------------------- 进阶操作 ------------------------- */
+
+/* 原地反转：prev/cur/next 三指针，最后接回头结点 */
+void list_reverse(SinglyList *list) {
+  if (list == NULL || list->head == NULL || list->length < 2) {
+    return;
+  }
+  Node *prev = NULL;
+  Node *cur = list->head->next;
+  while (cur != NULL) {
+    Node *next = cur->next;
+    cur->next = prev;
+    prev = cur;
+    cur = next;
+  }
+  list->head->next = prev;
+}
+
+/* 快慢指针求中间结点；偶数个结点时返回偏左的那个 */
+Node *list_middle(const SinglyList *list) {
+  if (list == NULL || list->head == NULL || list->head->next == NULL) {
+    return NULL;
+  }
+  Node *slow = list->head->next;
+  Node *fast = list->head->next;
+  while (fast->next != NULL && fast->next->next != NULL) {
+    slow = slow->next;
+    fast = fast->next->next;
+  }
+  return slow;
+}
+
+/* 删除有序单链表中的重复结点（只保留第一个） */
+void list_remove_duplicates_sorted(SinglyList *list) {
+  if (list == NULL || list->head == NULL) {
+    return;
+  }
+  Node *cur = list->head->next;
+  while (cur != NULL && cur->next != NULL) {
+    if (cur->data == cur->next->data) {
+      Node *dup = cur->next;
+      cur->next = dup->next;
+      free(dup);
+      list->length--;
+    } else {
+      cur = cur->next;
+    }
+  }
+}
+
+void list_print(const SinglyList *list, const char *name) {
+  printf("%s：length=%d，head -> ", name, list_size(list));
+  if (list != NULL && list->head != NULL) {
+    for (Node *cur = list->head->next; cur != NULL; cur = cur->next) {
+      printf("%d -> ", cur->data);
+    }
+  }
+  printf("NULL\n");
+}
+
+/* ------------------------- 测试 ------------------------- */
+
+int main(void) {
+  SinglyList list;
+  if (!list_init(&list)) {
+    printf("单链表初始化失败\n");
+    return 1;
+  }
+
+  printf("=== 1. 尾插 ===\n");
+  for (int i = 1; i <= 5; ++i) {
+    list_push_back(&list, i * 10);
+  }
+  list_print(&list, "尾插 10..50");
+
+  printf("\n=== 2. 头插与中间插入 ===\n");
+  list_push_front(&list, 5);
+  list_insert(&list, 3, 35);
+  list_insert(&list, list.length, 60);
+  list_print(&list, "头插 5、下标 3 插入 35、尾插 60");
+
+  printf("\n=== 3. 边界检查 ===\n");
+  printf("下标 %d 插入：%s\n", list.length + 1,
+         list_insert(&list, list.length + 1, 999) ? "成功" : "失败");
+  printf("下标 %d 删除：%s\n", list.length,
+         list_delete(&list, list.length, NULL) ? "成功" : "失败");
+
+  printf("\n=== 4. 删除 ===\n");
+  int removed;
+  list_delete(&list, 2, &removed);
+  printf("删除下标 2，值 = %d\n", removed);
+  int removed_index = list_remove_value(&list, 35);
+  printf("删除值 35，原下标 = %d\n", removed_index);
+  list_print(&list, "删除后");
+
+  printf("\n=== 5. 查找、访问与修改 ===\n");
+  int value;
+  if (list_get(&list, 3, &value)) {
+    printf("下标 3 的值 = %d\n", value);
+  }
+  list_set(&list, 3, 99);
+  printf("把下标 3 改成 99，查找 99 的下标 = %d\n", list_find(&list, 99));
+
+  printf("\n=== 6. 中间结点与反转 ===\n");
+  Node *middle = list_middle(&list);
+  printf("中间结点 = %d\n", middle == NULL ? -1 : middle->data);
+  list_reverse(&list);
+  list_print(&list, "反转后");
+
+  printf("\n=== 7. 有序链表去重 ===\n");
+  SinglyList sorted;
+  list_init(&sorted);
+  int values[] = {1, 1, 2, 3, 3, 3, 4, 5, 5};
+  for (int i = 0; i < (int)(sizeof(values) / sizeof(values[0])); ++i) {
+    list_push_back(&sorted, values[i]);
+  }
+  list_print(&sorted, "去重前");
+  list_remove_duplicates_sorted(&sorted);
+  list_print(&sorted, "去重后");
+
+  list_destroy(&sorted);
+  list_destroy(&list);
+  return 0;
 }

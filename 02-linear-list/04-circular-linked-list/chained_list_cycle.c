@@ -1,197 +1,318 @@
+/*
+ * 循环单链表 —— 完整操作版
+ * ------------------------------------------------------------
+ * 结构：
+ *   头结点 -> 结点1 -> 结点2 -> ... -> 最后一个结点
+ *      ^                                      |
+ *      +--------------------------------------+
+ *
+ * 特点：
+ *   - 最后一个结点的 next 指回头结点，形成环
+ *   - 从任意结点出发都能遍历整个链表
+ *   - 适合约瑟夫环、轮询调度、循环缓冲区
+ *
+ * 易错点：
+ *   - 遍历结束条件不是 NULL，而是回到头结点
+ *   - 插入/删除后要维护尾结点指针
+ *   - 空表时 head->next 必须指向 head
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
-// 在实现链表之前，先确定表中的某一个节点类型
-typedef struct MyNode  // typedef作用是把MyNode重命名为NODE
-{
-  int data;  // 节点存储的核心数据（此处为整型，可根据需求修改为字符、结构体等）
-  struct MyNode* pNext;  // 指向下一个节点的指针，是链表 “链式” 的核心 ——
-                         // 通过指针连接多个节点，最后一个节点的pNext为NULL
-} NODE;
-// 单向链表整体结构定义
-typedef struct LinkLsit {
-  NODE* pHead;  // 指向链表第一个节点（头节点）的指针 空链表时为NULL
-  NODE* pEnd;  // 指向链表最后一个节点（尾节点）的指针 空链表时为NULL
-  int length;  // 记录链表的节点总数（长度） 避免每次统计长度都遍历链表 提升效率
-} LL;
-// 创建单链表
-LL* initList() {  // init 初始化
-  LL* pTemp = (LL*)malloc(sizeof(LL));
-  // pTemp的作用 你要销毁链表 必须一个一个节点释放内存 但释放之前
-  // 你必须先把下一个节点的地址保存下来 调用malloc分配一块大小为LL结构体的内存
-  // 用于存储链表的管理信息（头指针 尾指针 长度）
-  if (NULL == pTemp) {
+
+typedef struct CNode {
+  int data;
+  struct CNode *next;
+} CNode;
+
+typedef struct {
+  CNode *head; /* 头结点，既是哨兵也是环的入口 */
+  CNode *tail; /* 尾结点，tail->next == head */
+  int length;
+} CircularList;
+
+/* ------------------------- 初始化与销毁 ------------------------- */
+
+int clist_init(CircularList *list) {
+  if (list == NULL) {
+    return 0;
+  }
+  list->head = (CNode *)malloc(sizeof(CNode));
+  if (list->head == NULL) {
+    list->tail = NULL;
+    list->length = 0;
+    return 0;
+  }
+  list->head->data = 0;
+  list->head->next = list->head;
+  list->tail = list->head;
+  list->length = 0;
+  return 1;
+}
+
+void clist_destroy(CircularList *list) {
+  if (list == NULL || list->head == NULL) {
+    return;
+  }
+  CNode *cur = list->head->next;
+  while (cur != list->head) {
+    CNode *next = cur->next;
+    free(cur);
+    cur = next;
+  }
+  free(list->head);
+  list->head = list->tail = NULL;
+  list->length = 0;
+}
+
+void clist_clear(CircularList *list) {
+  if (list == NULL || list->head == NULL) {
+    return;
+  }
+  CNode *cur = list->head->next;
+  while (cur != list->head) {
+    CNode *next = cur->next;
+    free(cur);
+    cur = next;
+  }
+  list->head->next = list->head;
+  list->tail = list->head;
+  list->length = 0;
+}
+
+int clist_empty(const CircularList *list) {
+  return list == NULL || list->length == 0;
+}
+
+int clist_size(const CircularList *list) { return list == NULL ? 0 : list->length; }
+
+/* ------------------------- 查找结点 ------------------------- */
+
+/* 返回下标 index 的结点；index 从 0 开始 */
+static CNode *clist_node_at(const CircularList *list, int index) {
+  if (list == NULL || index < 0 || index >= list->length) {
     return NULL;
   }
-  // 检查内存分配是否成功（如内存不足时malloc返回NULL） 失败则直接返回NULL
-  // 避免后续操作出错 因为malloc分配的内存随机垃圾值，所以需要检查分配是否成功
-  pTemp->pHead = NULL;
-  pTemp->pEnd = NULL;
-  // 空链表没有任何节点 因此头指针 尾指针都置为NULL
-  pTemp->length = 0;
-  // 空链表长度为0
-  return pTemp;
-  // 返回初始化完成的链表管理结构指针
+  CNode *cur = list->head->next;
+  for (int i = 0; i < index; ++i) {
+    cur = cur->next;
+  }
+  return cur;
 }
-// 创建链表的一个节点
-// 创建一个存储指定数据的链表节点，返回节点指针
-NODE* initNode(int data) {
-  NODE* pTemp = (NODE*)malloc(sizeof(NODE));
-  // 为单个节点分配内存（大小为NODE结构体）
-  if (NULL == pTemp) {
-    return NULL;
+
+/* 返回下标 index 的前驱；index 合法范围 0..length */
+static CNode *clist_prev_at(const CircularList *list, int index) {
+  if (index == list->length) {
+    return list->tail;
   }
-  // 依旧判断是否分配成功
-  pTemp->data = data;
-  // 将传入的data赋值给节点的data成员 完成数据存储
-  pTemp->pNext = NULL;
-  // 新节点默认不指向任何节点（后续可通过指针修改 连接到链表中）
-  return pTemp;
-  // 返回创建好的新节点指针
+  CNode *prev = list->head;
+  for (int i = 0; i < index; ++i) {
+    prev = prev->next;
+  }
+  return prev;
 }
-// 链表的死亡
-void delList(LL** pList) {  // 链表管理结构的二级指针
-  if (NULL == *pList) {
-    printf("链表不存在\n");
-    return;
-    // 检查链表是否存在（若*pList为NULL 说明链表已销毁或未创建） 直接返回并提示
-    //*pList = main 函数里那个链表指针本身
+
+/* ------------------------- 插入 ------------------------- */
+
+/* 在下标 index 插入；index == 0 头插，index == length 尾插 */
+int clist_insert(CircularList *list, int index, int value) {
+  if (list == NULL || list->head == NULL || index < 0 || index > list->length) {
+    return 0;
   }
-  if ((*pList)->pHead) {
-    NODE* pCur = (*pList)->pHead;
-    NODE* pNext = NULL;
-    do {
-      pNext = pCur->pNext;
-      free(pCur);
-      pCur = pNext;
-    } while (pCur != (*pList)->pHead);
+  CNode *prev = clist_prev_at(list, index);
+  CNode *node = (CNode *)malloc(sizeof(CNode));
+  if (node == NULL) {
+    return 0;
   }
-  free(*pList);
-  // 释放链表管理结构的内存
-  *pList = NULL;
-  // 将原链表指针置为NULL 避免后续误操作（野指针）
+  node->data = value;
+  node->next = prev->next;
+  prev->next = node;
+  if (prev == list->tail) {
+    list->tail = node; /* 尾插后更新尾结点 */
+  }
+  list->length++;
+  return 1;
 }
-void appendList(LL* pList, int val) {  // 这里是在尾部添加
-  if (NULL == pList) {
-    printf("链表不存在 ，无法添加\n");
-    return;
-  }
-  NODE* pTemp = initNode(val);
-  if (NULL == pTemp) {
-    printf("节点分配失败，无法添加\n");
-    return;
-  }
-  if (NULL == pList->pHead) {  // 空链表
-    pList->pHead = pList->pEnd = pTemp;
-    pTemp->pNext = pTemp;  // 指向自己，形成环
-  } else {
-    pTemp->pNext = pList->pHead;
-    pList->pEnd->pNext = pTemp;
-    pList->pEnd = pTemp;
-  }
-  pList->length++;
+
+int clist_push_front(CircularList *list, int value) {
+  return clist_insert(list, 0, value);
 }
-void insertList(LL* pList, int idx, int val) {  ////insert 插入 idx 是插入的位置
-  if (NULL == pList) {
-    printf("链表不存在 ，无法添加\n");
-    return;
-  }
-  NODE* pTemp = initNode(val);
-  if (NULL == pTemp) {
-    printf("节点分配失败，无法添加\n");
-    return;
-  }
-  if (pList->pHead == NULL) {
-    // 空链表直接插入
-    pList->pHead = pList->pEnd = pTemp;
-    pTemp->pNext = pTemp;
-  } else if (idx <= 0) {
-    // 头插
-    pTemp->pNext = pList->pHead;
-    pList->pEnd->pNext = pTemp;
-    pList->pHead = pTemp;
-  } else if (idx >= pList->length) {
-    // 尾插
-    pTemp->pNext = pList->pHead;
-    pList->pEnd->pNext = pTemp;
-    pList->pEnd = pTemp;
-  } else {
-    // 中间插入
-    NODE* pInsertNode = pList->pHead;
-    for (int i = 0; i < idx - 1; i++) {
-      pInsertNode = pInsertNode->pNext;
-    }
-    pTemp->pNext = pInsertNode->pNext;
-    pInsertNode->pNext = pTemp;
-  }
-  pList->length++;
+
+int clist_push_back(CircularList *list, int value) {
+  return list == NULL ? 0 : clist_insert(list, list->length, value);
 }
-void deleteNode(LL* pList, int idx) {
-  if (NULL == pList || 0 == pList->length) {
-    printf("链表不存在 ，无法删除\n");
-    return;
+
+/* ------------------------- 删除 ------------------------- */
+
+int clist_delete(CircularList *list, int index, int *out_value) {
+  if (list == NULL || list->head == NULL || index < 0 || index >= list->length) {
+    return 0;
   }
-  if (idx < 0 || idx >= pList->length) {
-    printf("删除位置错误\n");
-    return;
+  CNode *prev = clist_prev_at(list, index);
+  CNode *target = prev->next;
+  if (out_value != NULL) {
+    *out_value = target->data;
   }
-  NODE* pTemp = NULL;
-  if (idx == 0) {
-    pTemp = pList->pHead;
-    if (pList->length == 1) {
-      pList->pHead = pList->pEnd = NULL;
-    } else {
-      pList->pHead = pList->pHead->pNext;
-      pList->pEnd->pNext = pList->pHead;
-    }
-  } else {
-    NODE* pCurNode = pList->pHead;
-    for (int i = 0; i < idx - 1; i++) {
-      pCurNode = pCurNode->pNext;
-    }
-    pTemp = pCurNode->pNext;
-    pCurNode->pNext = pTemp->pNext;
-    if (pTemp == pList->pEnd) {
-      pList->pEnd = pCurNode;
-    }
+  prev->next = target->next;
+  if (target == list->tail) {
+    list->tail = prev; /* 删尾结点后回退尾指针 */
   }
-  free(pTemp);
-  pList->length--;
+  free(target);
+  list->length--;
+  return 1;
 }
-int findData(LL* pList, int idx) {
-  if (NULL == pList || 0 == pList->length) {
-    printf("链表不存在 ，无法查找\n");
+
+/* 删除第一个值为 value 的结点，返回原下标；找不到返回 -1 */
+int clist_remove_value(CircularList *list, int value) {
+  if (list == NULL || list->head == NULL) {
     return -1;
   }
-  if (idx < 0 || idx >= pList->length) {
-    printf("查找位置错误\n");
+  CNode *prev = list->head;
+  int index = 0;
+  while (prev->next != list->head) {
+    if (prev->next->data == value) {
+      CNode *target = prev->next;
+      prev->next = target->next;
+      if (target == list->tail) {
+        list->tail = prev;
+      }
+      free(target);
+      list->length--;
+      return index;
+    }
+    prev = prev->next;
+    index++;
+  }
+  return -1;
+}
+
+/* ------------------------- 访问与查找 ------------------------- */
+
+int clist_get(const CircularList *list, int index, int *out_value) {
+  CNode *node = clist_node_at(list, index);
+  if (node == NULL || out_value == NULL) {
+    return 0;
+  }
+  *out_value = node->data;
+  return 1;
+}
+
+int clist_set(CircularList *list, int index, int value) {
+  CNode *node = clist_node_at(list, index);
+  if (node == NULL) {
+    return 0;
+  }
+  node->data = value;
+  return 1;
+}
+
+int clist_find(const CircularList *list, int value) {
+  if (list == NULL || list->head == NULL) {
     return -1;
   }
-  NODE* pTemp = pList->pHead;
-  for (int i = 0; i < idx; i++) {
-    pTemp = pTemp->pNext;
+  CNode *cur = list->head->next;
+  int index = 0;
+  while (cur != list->head) {
+    if (cur->data == value) {
+      return index;
+    }
+    cur = cur->next;
+    index++;
   }
-  return pTemp->data;
+  return -1;
 }
+
+/* ------------------------- 约瑟夫环 ------------------------- */
+
+/*
+ * n 个人围成一圈，从 1 开始报数，报到 k 的人出圈。
+ * 用循环链表模拟，输出出圈顺序。
+ */
+void josephus(int n, int k, const char *name) {
+  if (n <= 0 || k <= 0) {
+    return;
+  }
+  CircularList list;
+  if (!clist_init(&list)) {
+    return;
+  }
+  for (int i = 1; i <= n; ++i) {
+    clist_push_back(&list, i);
+  }
+
+  printf("%s（n=%d，k=%d）：", name, n, k);
+  int pos = 0;
+  while (list.length > 1) {
+    pos = (pos + k - 1) % list.length; /* 当前出圈人的下标 */
+    int out;
+    clist_delete(&list, pos, &out);
+    printf("%d ", out);
+    if (pos == list.length) {
+      pos = 0; /* 删除的是最后一个，下一轮从头开始 */
+    }
+  }
+  printf("最后剩下：%d\n", list.head->next->data);
+  clist_destroy(&list);
+}
+
+void clist_print(const CircularList *list, const char *name) {
+  printf("%s：length=%d，head -> ", name, clist_size(list));
+  if (list != NULL && list->head != NULL) {
+    CNode *cur = list->head->next;
+    while (cur != list->head) {
+      printf("%d -> ", cur->data);
+      cur = cur->next;
+    }
+  }
+  printf("head（回到起点）\n");
+}
+
+/* ------------------------- 测试 ------------------------- */
+
 int main(void) {
-  LL* pList = initList();
-  // 调用initList创建空链表 指针赋值给pList
-  if (NULL == pList) {
-    printf("链表创建不成功\n");
-    return -1;
-    // 检查链表创建是否成功 失败则打印提示并退出程序
+  CircularList list;
+  if (!clist_init(&list)) {
+    printf("循环链表初始化失败\n");
+    return 1;
   }
-  // 尾部追加
-  appendList(pList, 1);
-  appendList(pList, 2);
-  // 指定位置增加
-  insertList(pList, 9, 999);
-  insertList(pList, -2, 666);
-  insertList(pList, 2, 123);
-  // 删除操作
-  deleteNode(pList, 0);
-  deleteNode(pList, 3);
-  deleteNode(pList, 1);
-  delList(&pList);
-  // 调用delList销毁链表（传入pList的地址 因为函数需要二级指针）
+
+  printf("=== 1. 尾插 ===\n");
+  for (int i = 1; i <= 5; ++i) {
+    clist_push_back(&list, i * 10);
+  }
+  clist_print(&list, "尾插 10..50");
+
+  printf("\n=== 2. 头插与中间插入 ===\n");
+  clist_push_front(&list, 5);
+  clist_insert(&list, 3, 35);
+  clist_insert(&list, list.length, 60);
+  clist_print(&list, "头插 5、下标 3 插入 35、尾插 60");
+
+  printf("\n=== 3. 边界检查 ===\n");
+  printf("下标 %d 插入：%s\n", list.length + 1,
+         clist_insert(&list, list.length + 1, 999) ? "成功" : "失败");
+  printf("下标 %d 删除：%s\n", list.length,
+         clist_delete(&list, list.length, NULL) ? "成功" : "失败");
+
+  printf("\n=== 4. 删除与按值删除 ===\n");
+  int removed;
+  clist_delete(&list, 2, &removed);
+  printf("删除下标 2，值 = %d\n", removed);
+  printf("删除值 35，原下标 = %d\n", clist_remove_value(&list, 35));
+  clist_print(&list, "删除后");
+
+  printf("\n=== 5. 访问、修改与查找 ===\n");
+  int value;
+  if (clist_get(&list, 4, &value)) {
+    printf("下标 4 的值 = %d\n", value);
+  }
+  clist_set(&list, 4, 99);
+  printf("把下标 4 改成 99，查找 99 的下标 = %d\n", clist_find(&list, 99));
+
+  printf("\n=== 6. 约瑟夫环 ===\n");
+  josephus(8, 3, "8 人报数到 3 出圈");
+  josephus(5, 2, "5 人报数到 2 出圈");
+
+  clist_destroy(&list);
   return 0;
 }

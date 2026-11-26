@@ -1,208 +1,306 @@
+/*
+ * 双链表 —— 带头尾哨兵完整操作版
+ * ------------------------------------------------------------
+ * 结构：
+ *   head <-> 结点1 <-> 结点2 <-> ... <-> tail
+ *   head、tail 是哨兵，不存有效数据
+ *
+ * 优点：
+ *   - 已知结点时，插入/删除 O(1)
+ *   - 可以双向遍历
+ *   - 头尾哨兵让头插、尾插、头删、尾删都不用特判
+ *
+ * 易错点：
+ *   - 插入时先接新结点的 prev/next，再改原结点的指针
+ *   - 删除时要同时改前驱的 next 和后继的 prev
+ *   - 反转时每个结点的 next/prev 都要交换，最后交换 head/tail
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
-// 在实现链表之前，先确定表中的某一个节点类型
-typedef struct MyNode  // typedef作用是把MyNode重命名为NODE
-{
-  // 双向链表
-  struct MyNode* pFront;
-  int data;  // 节点存储的核心数据（此处为整型，可根据需求修改为字符、结构体等）
-  struct MyNode* pNext;  // 指向下一个节点的指针，是链表 “链式” 的核心 ——
-                         // 通过指针连接多个节点，最后一个节点的pNext为NULL
-} NODE;
-// 单向链表整体结构定义
-typedef struct LinkLsit {
-  NODE* pHead;  // 指向链表第一个节点（头节点）的指针 空链表时为NULL
-  NODE* pEnd;   // 指向链表最后一个节点（尾节点）的指针 空链表时为NULL
-  int length;  // 记录链表的节点总数（长度） 避免每次统计长度都遍历链表 提升效率
-} LL;
-// 创建单链表
-LL* initList() {  // init 初始化
-  LL* pTemp = (LL*)malloc(sizeof(LL));
-  // pTemp的作用 你要销毁链表 必须一个一个节点释放内存 但释放之前
-  // 你必须先把下一个节点的地址保存下来 调用malloc分配一块大小为LL结构体的内存
-  // 用于存储链表的管理信息（头指针 尾指针 长度）
-  if (NULL == pTemp) {
+
+typedef struct DNode {
+  int data;
+  struct DNode *prev;
+  struct DNode *next;
+} DNode;
+
+typedef struct {
+  DNode *head; /* 头哨兵 */
+  DNode *tail; /* 尾哨兵 */
+  int length;
+} DoubleList;
+
+/* ------------------------- 初始化与销毁 ------------------------- */
+
+int dlist_init(DoubleList *list) {
+  if (list == NULL) {
+    return 0;
+  }
+  DNode *head = (DNode *)malloc(sizeof(DNode));
+  DNode *tail = (DNode *)malloc(sizeof(DNode));
+  if (head == NULL || tail == NULL) {
+    free(head);
+    free(tail);
+    list->head = list->tail = NULL;
+    list->length = 0;
+    return 0;
+  }
+  head->data = 0;
+  head->prev = NULL;
+  head->next = tail;
+  tail->data = 0;
+  tail->prev = head;
+  tail->next = NULL;
+  list->head = head;
+  list->tail = tail;
+  list->length = 0;
+  return 1;
+}
+
+void dlist_destroy(DoubleList *list) {
+  if (list == NULL) {
+    return;
+  }
+  DNode *cur = list->head;
+  while (cur != NULL) {
+    DNode *next = cur->next;
+    free(cur);
+    cur = next;
+  }
+  list->head = list->tail = NULL;
+  list->length = 0;
+}
+
+void dlist_clear(DoubleList *list) {
+  if (list == NULL || list->head == NULL) {
+    return;
+  }
+  DNode *cur = list->head->next;
+  while (cur != list->tail) {
+    DNode *next = cur->next;
+    free(cur);
+    cur = next;
+  }
+  list->head->next = list->tail;
+  list->tail->prev = list->head;
+  list->length = 0;
+}
+
+int dlist_empty(const DoubleList *list) {
+  return list == NULL || list->length == 0;
+}
+
+int dlist_size(const DoubleList *list) { return list == NULL ? 0 : list->length; }
+
+/* ------------------------- 查找结点 ------------------------- */
+
+/* 返回下标 index 的结点；根据距离头/尾的远近选择遍历方向 */
+static DNode *dlist_node_at(const DoubleList *list, int index) {
+  if (list == NULL || index < 0 || index >= list->length) {
     return NULL;
   }
-  // 检查内存分配是否成功（如内存不足时malloc返回NULL） 失败则直接返回NULL
-  // 避免后续操作出错 因为malloc分配的内存随机垃圾值，所以需要检查分配是否成功
-  pTemp->pHead = NULL;
-  pTemp->pEnd = NULL;
-  // 空链表没有任何节点 因此头指针 尾指针都置为NULL
-  pTemp->length = 0;
-  // 空链表长度为0
-  return pTemp;
-  // 返回初始化完成的链表管理结构指针
-}
-// 创建链表的一个节点
-// 创建一个存储指定数据的链表节点，返回节点指针
-NODE* initNode(int data) {
-  NODE* pTemp = (NODE*)malloc(sizeof(NODE));
-  // 为单个节点分配内存（大小为NODE结构体）
-  if (NULL == pTemp) {
-    return NULL;
-  }
-  // 依旧判断是否分配成功
-  pTemp->data = data;
-  // 将传入的data赋值给节点的data成员 完成数据存储
-  pTemp->pNext = NULL;
-  // 新节点默认不指向任何节点（后续可通过指针修改 连接到链表中）
-  pTemp->pFront = NULL;
-  return pTemp;
-  // 返回创建好的新节点指针
-}
-// 链表的死亡
-void delList(LL** pList) {  // 链表管理结构的二级指针
-  if (NULL == *pList) {
-    printf("链表不存在\n");
-    return;
-    // 检查链表是否存在（若*pList为NULL 说明链表已销毁或未创建） 直接返回并提示
-    //*pList = main 函数里那个链表指针本身
-  }
-  NODE* pTemp = NULL;
-  // 定义临时指针 用于保存待释放的节点地址
-  while ((*pList)->pHead) {
-    // 循环条件 头指针不为NULL（链表还有节点）
-    pTemp = (*pList)->pHead;
-    // 保存当前头节点的地址
-    (*pList)->pHead = (*pList)->pHead->pNext;
-    // 将头指针指向下一个节点（链表 “头移”）
-    free(pTemp);
-    // 释放原头节点的内存
-  }
-  free(*pList);
-  // 释放链表管理结构的内存
-  *pList = NULL;
-  // 将原链表指针置为NULL 避免后续误操作（野指针）
-}
-void appendList(LL* pList, int val) {  // 这里是在尾部添加
-  if (NULL == pList) {
-    printf("链表不存在 ，无法添加\n");
-    return;
-  }
-  NODE* pTemp = initNode(val);
-  if (NULL == pTemp) {
-    printf("节点分配失败，无法添加\n");
-    return;
-  }
-  if (NULL == pList->pHead) {  // 空链表
-    pTemp->pFront = NULL;
-    pList->pHead = pList->pEnd = pTemp;  // 空链表中追加节点，既是头也是尾
-  } else {
-    pTemp->pFront = pList->pEnd;
-    pList->pEnd->pNext = pTemp;
-    pList->pEnd = pTemp;
-  }
-  pList->length++;
-}
-void insertList(LL* pList, int idx, int val) {  ////insert 插入 idx 是插入的位置
-  if (NULL == pList) {
-    printf("链表不存在 ，无法添加\n");
-    return;
-  }
-  NODE* pTemp = initNode(val);
-  if (NULL == pTemp) {
-    printf("节点分配失败，无法添加\n");
-    return;
-  }
-  if (pList->pHead == NULL) {
-    // 空链表，直接插入
-    pTemp->pFront = NULL;
-    pList->pHead = pList->pEnd = pTemp;
-  } else if (idx >= pList->length) {
-    // 尾部插入
-    pTemp->pFront = pList->pEnd;
-    pList->pEnd->pNext = pTemp;
-    pList->pEnd = pTemp;
-  } else if (idx <= 0) {
-    // 头部插入
-    pTemp->pNext = pList->pHead;
-    pTemp->pFront = NULL;
-    pList->pHead->pFront = pTemp;
-    pList->pHead = pTemp;
-  } else {
-    // 中间插入
-    NODE* pInsertNode = pList->pHead;
-    for (int i = 0; i < idx - 1; i++) {
-      pInsertNode = pInsertNode->pNext;
+  if (index < list->length / 2) {
+    DNode *cur = list->head->next;
+    for (int i = 0; i < index; ++i) {
+      cur = cur->next;
     }
-    pTemp->pNext = pInsertNode->pNext;
-    pTemp->pFront = pInsertNode;
-    if (pInsertNode->pNext) {
-      pInsertNode->pNext->pFront = pTemp;
-    }
-    pInsertNode->pNext = pTemp;
-    if (pTemp->pNext == NULL) {
-      pList->pEnd = pTemp;
-    }
+    return cur;
   }
-  pList->length++;
+  DNode *cur = list->tail->prev;
+  for (int i = list->length - 1; i > index; --i) {
+    cur = cur->prev;
+  }
+  return cur;
 }
-void deleteNode(LL* pList, int idx) {
-  if (NULL == pList || 0 == pList->length) {
-    printf("链表不存在 ，无法删除\n");
-    return;
+
+/* ------------------------- 插入 ------------------------- */
+
+/* 在下标 index 插入；index == 0 头插，index == length 尾插 */
+int dlist_insert(DoubleList *list, int index, int value) {
+  if (list == NULL || list->head == NULL || index < 0 || index > list->length) {
+    return 0;
   }
-  if (idx < 0 || idx >= pList->length) {
-    printf("删除位置错误\n");
-    return;
+  DNode *target = (index == list->length) ? list->tail : dlist_node_at(list, index);
+  DNode *node = (DNode *)malloc(sizeof(DNode));
+  if (node == NULL) {
+    return 0;
   }
-  NODE* pTemp = NULL;
-  if (0 == idx) {
-    pTemp = pList->pHead;
-    pList->pHead = pList->pHead->pNext;
-    if (pList->pHead) {
-      pList->pHead->pFront = NULL;
-    } else {
-      pList->pEnd = NULL;
-    }
-  } else {
-    NODE* pCurNode = pList->pHead;
-    for (int i = 0; i < idx - 1; i++) {
-      pCurNode = pCurNode->pNext;
-    }
-    pTemp = pCurNode->pNext;
-    pCurNode->pNext = pTemp->pNext;
-    if (pTemp->pNext) {
-      pTemp->pNext->pFront = pCurNode;
-    } else {
-      pList->pEnd = pCurNode;
-    }
-  }
-  free(pTemp);
-  pList->length--;
+  node->data = value;
+  node->prev = target->prev;
+  node->next = target;
+  target->prev->next = node;
+  target->prev = node;
+  list->length++;
+  return 1;
 }
-int findData(LL* pList, int idx) {
-  if (NULL == pList || 0 == pList->length) {
-    printf("链表不存在 ，无法查找\n");
-    return -1;  // 返回错误码
-  }
-  NODE* pTemp = pList->pHead;
-  for (int i = 0; i < idx; i++) {
-    pTemp = pTemp->pNext;
-  }
-  return pTemp->data;
+
+int dlist_push_front(DoubleList *list, int value) {
+  return dlist_insert(list, 0, value);
 }
-int main(void) {
-  LL* pList = initList();
-  // 调用initList创建空链表 指针赋值给pList
-  if (NULL == pList) {
-    printf("链表创建不成功\n");
+
+int dlist_push_back(DoubleList *list, int value) {
+  return list == NULL ? 0 : dlist_insert(list, list->length, value);
+}
+
+/* ------------------------- 删除 ------------------------- */
+
+/* 删除下标 index 的结点；值写入 out_value */
+int dlist_delete(DoubleList *list, int index, int *out_value) {
+  if (list == NULL || list->head == NULL || index < 0 || index >= list->length) {
+    return 0;
+  }
+  DNode *target = dlist_node_at(list, index);
+  if (out_value != NULL) {
+    *out_value = target->data;
+  }
+  target->prev->next = target->next;
+  target->next->prev = target->prev;
+  free(target);
+  list->length--;
+  return 1;
+}
+
+/* 删除第一个值为 value 的结点，返回原下标；找不到返回 -1 */
+int dlist_remove_value(DoubleList *list, int value) {
+  if (list == NULL || list->head == NULL) {
     return -1;
-    // 检查链表创建是否成功 失败则打印提示并退出程序
   }
-  // 尾部追加
-  appendList(pList, 1);
-  appendList(pList, 2);
-  // 指定位置增加
-  insertList(pList, 9, 999);
-  insertList(pList, -2, 666);
-  insertList(pList, 2, 123);
-  // 删除操作
-  deleteNode(pList, 0);
-  deleteNode(pList, 3);
-  deleteNode(pList, 1);
-  delList(&pList);
-  // 调用delList销毁链表（传入pList的地址 因为函数需要二级指针）
+  int index = 0;
+  for (DNode *cur = list->head->next; cur != list->tail;
+       cur = cur->next, ++index) {
+    if (cur->data == value) {
+      cur->prev->next = cur->next;
+      cur->next->prev = cur->prev;
+      free(cur);
+      list->length--;
+      return index;
+    }
+  }
+  return -1;
+}
+
+/* ------------------------- 访问与查找 ------------------------- */
+
+int dlist_get(const DoubleList *list, int index, int *out_value) {
+  DNode *node = dlist_node_at(list, index);
+  if (node == NULL || out_value == NULL) {
+    return 0;
+  }
+  *out_value = node->data;
+  return 1;
+}
+
+int dlist_set(DoubleList *list, int index, int value) {
+  DNode *node = dlist_node_at(list, index);
+  if (node == NULL) {
+    return 0;
+  }
+  node->data = value;
+  return 1;
+}
+
+int dlist_find(const DoubleList *list, int value) {
+  if (list == NULL || list->head == NULL) {
+    return -1;
+  }
+  int index = 0;
+  for (DNode *cur = list->head->next; cur != list->tail;
+       cur = cur->next, ++index) {
+    if (cur->data == value) {
+      return index;
+    }
+  }
+  return -1;
+}
+
+/* ------------------------- 进阶操作 ------------------------- */
+
+/* 原地反转：交换每个结点的 prev/next，最后交换 head/tail */
+void dlist_reverse(DoubleList *list) {
+  if (list == NULL || list->head == NULL || list->length < 2) {
+    return;
+  }
+  DNode *cur = list->head;
+  while (cur != NULL) {
+    DNode *next = cur->next;
+    cur->next = cur->prev;
+    cur->prev = next;
+    cur = next;
+  }
+  DNode *temp = list->head;
+  list->head = list->tail;
+  list->tail = temp;
+}
+
+void dlist_print_forward(const DoubleList *list, const char *name) {
+  printf("%s（正向）：", name);
+  if (list != NULL && list->head != NULL) {
+    for (DNode *cur = list->head->next; cur != list->tail; cur = cur->next) {
+      printf("%d <-> ", cur->data);
+    }
+  }
+  printf("NULL\n");
+}
+
+void dlist_print_backward(const DoubleList *list, const char *name) {
+  printf("%s（反向）：", name);
+  if (list != NULL && list->tail != NULL) {
+    for (DNode *cur = list->tail->prev; cur != list->head; cur = cur->prev) {
+      printf("%d <-> ", cur->data);
+    }
+  }
+  printf("NULL\n");
+}
+
+/* ------------------------- 测试 ------------------------- */
+
+int main(void) {
+  DoubleList list;
+  if (!dlist_init(&list)) {
+    printf("双链表初始化失败\n");
+    return 1;
+  }
+
+  printf("=== 1. 尾插 ===\n");
+  for (int i = 1; i <= 5; ++i) {
+    dlist_push_back(&list, i * 10);
+  }
+  dlist_print_forward(&list, "尾插 10..50");
+  dlist_print_backward(&list, "尾插 10..50");
+
+  printf("\n=== 2. 头插与中间插入 ===\n");
+  dlist_push_front(&list, 5);
+  dlist_insert(&list, 3, 35);
+  dlist_insert(&list, list.length, 60);
+  dlist_print_forward(&list, "头插 5、下标 3 插入 35、尾插 60");
+
+  printf("\n=== 3. 边界检查 ===\n");
+  printf("下标 %d 插入：%s\n", list.length + 1,
+         dlist_insert(&list, list.length + 1, 999) ? "成功" : "失败");
+  printf("下标 %d 删除：%s\n", list.length,
+         dlist_delete(&list, list.length, NULL) ? "成功" : "失败");
+
+  printf("\n=== 4. 删除与按值删除 ===\n");
+  int removed;
+  dlist_delete(&list, 3, &removed);
+  printf("删除下标 3，值 = %d\n", removed);
+  printf("删除值 35，原下标 = %d\n", dlist_remove_value(&list, 35));
+  dlist_print_forward(&list, "删除后");
+
+  printf("\n=== 5. 访问、修改与查找 ===\n");
+  int value;
+  if (dlist_get(&list, 4, &value)) {
+    printf("下标 4 的值 = %d\n", value);
+  }
+  dlist_set(&list, 4, 99);
+  printf("把下标 4 改成 99，查找 99 的下标 = %d\n", dlist_find(&list, 99));
+
+  printf("\n=== 6. 原地反转 ===\n");
+  dlist_reverse(&list);
+  dlist_print_forward(&list, "反转后");
+  dlist_print_backward(&list, "反转后");
+
+  dlist_destroy(&list);
   return 0;
 }

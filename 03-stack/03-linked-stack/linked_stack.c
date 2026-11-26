@@ -1,9 +1,25 @@
 /*
- * 链栈（用单链表实现栈）
+ * 链栈 —— 用单链表实现栈
+ * ------------------------------------------------------------
+ * 约定：
+ *   top 指向栈顶结点（链表头）
+ *   入栈 = 头插，出栈 = 删除头结点
  *
- * 栈顶放在链表头部：入栈 = 头插，出栈 = 删除头结点。
- * 时间复杂度均为 O(1)，不需要预先分配固定容量。
+ * 优点：
+ *   - 不需要预估容量
+ *   - 入栈/出栈严格 O(1)
+ *   - 不会出现顺序栈的“扩容搬迁”
+ *
+ * 缺点：
+ *   - 每个结点多一个指针，空间开销大
+ *   - 结点分散，缓存局部性差
+ *
+ * 易错点：
+ *   - 出栈要保存 next，再 free
+ *   - 空栈时 top == NULL
+ *   - clear 要逐个释放，不能只把 top 置空
  */
+
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -17,90 +33,123 @@ typedef struct {
   int size;
 } LinkedStack;
 
-void stack_init(LinkedStack *s) {
-  s->top = NULL;
-  s->size = 0;
+/* ------------------------- 初始化与销毁 ------------------------- */
+
+void lstack_init(LinkedStack *stack) {
+  if (stack != NULL) {
+    stack->top = NULL;
+    stack->size = 0;
+  }
 }
 
-int stack_empty(const LinkedStack *s) { return s->top == NULL; }
+void lstack_destroy(LinkedStack *stack) {
+  if (stack == NULL) {
+    return;
+  }
+  StackNode *cur = stack->top;
+  while (cur != NULL) {
+    StackNode *next = cur->next;
+    free(cur);
+    cur = next;
+  }
+  stack->top = NULL;
+  stack->size = 0;
+}
 
-int stack_push(LinkedStack *s, int value) {
+void lstack_clear(LinkedStack *stack) { lstack_destroy(stack); }
+
+int lstack_empty(const LinkedStack *stack) {
+  return stack == NULL || stack->top == NULL;
+}
+
+int lstack_size(const LinkedStack *stack) { return stack == NULL ? 0 : stack->size; }
+
+/* ------------------------- 入栈 / 出栈 ------------------------- */
+
+int lstack_push(LinkedStack *stack, int value) {
+  if (stack == NULL) {
+    return 0;
+  }
   StackNode *node = (StackNode *)malloc(sizeof(StackNode));
   if (node == NULL) {
     return 0;
   }
   node->data = value;
-  node->next = s->top;
-  s->top = node;
-  s->size++;
+  node->next = stack->top;
+  stack->top = node;
+  stack->size++;
   return 1;
 }
 
-int stack_pop(LinkedStack *s, int *out_value) {
-  if (s->top == NULL) {
+int lstack_pop(LinkedStack *stack, int *out_value) {
+  if (stack == NULL || stack->top == NULL) {
     return 0;
   }
-  StackNode *node = s->top;
-  s->top = node->next;
+  StackNode *target = stack->top;
   if (out_value != NULL) {
-    *out_value = node->data;
+    *out_value = target->data;
   }
-  free(node);
-  s->size--;
+  stack->top = target->next;
+  free(target);
+  stack->size--;
   return 1;
 }
 
-int stack_top(const LinkedStack *s, int *out_value) {
-  if (s->top == NULL) {
+int lstack_peek(const LinkedStack *stack, int *out_value) {
+  if (stack == NULL || stack->top == NULL || out_value == NULL) {
     return 0;
   }
-  *out_value = s->top->data;
+  *out_value = stack->top->data;
   return 1;
 }
 
-void stack_print(const LinkedStack *s) {
-  printf("size=%d, top -> ", s->size);
-  for (const StackNode *p = s->top; p != NULL; p = p->next) {
-    printf("%d", p->data);
-    if (p->next != NULL) {
-      printf(" -> ");
+/* ------------------------- 打印 ------------------------- */
+
+void lstack_print(const LinkedStack *stack, const char *name) {
+  printf("%s：size=%d，top -> ", name, lstack_size(stack));
+  if (stack != NULL) {
+    for (StackNode *cur = stack->top; cur != NULL; cur = cur->next) {
+      printf("%d -> ", cur->data);
     }
   }
-  printf("\n");
+  printf("NULL\n");
 }
 
-void stack_destroy(LinkedStack *s) {
-  while (s->top != NULL) {
-    StackNode *next = s->top->next;
-    free(s->top);
-    s->top = next;
-  }
-  s->size = 0;
-}
+/* ------------------------- 测试 ------------------------- */
 
 int main(void) {
-  LinkedStack s;
-  stack_init(&s);
+  LinkedStack stack;
+  lstack_init(&stack);
 
+  printf("=== 1. 入栈 ===\n");
   for (int i = 1; i <= 5; ++i) {
-    stack_push(&s, i * 10);
+    lstack_push(&stack, i * 10);
   }
-  printf("入栈 10..50：");
-  stack_print(&s);
+  lstack_print(&stack, "入栈 10..50");
 
+  printf("\n=== 2. 栈顶与出栈 ===\n");
   int value;
-  stack_top(&s, &value);
-  printf("栈顶：%d\n", value);
+  if (lstack_peek(&stack, &value)) {
+    printf("当前栈顶 = %d\n", value);
+  }
+  while (!lstack_empty(&stack)) {
+    lstack_pop(&stack, &value);
+    printf("出栈 = %d\n", value);
+  }
+  lstack_print(&stack, "全部出栈后");
 
-  stack_pop(&s, &value);
-  stack_pop(&s, &value);
-  printf("出栈两次（%d, %d）：", 50, 40);
-  stack_print(&s);
+  printf("\n=== 3. 空栈边界 ===\n");
+  printf("空栈出栈：%s\n", lstack_pop(&stack, &value) ? "成功" : "失败");
+  printf("空栈取栈顶：%s\n", lstack_peek(&stack, &value) ? "成功" : "失败");
 
-  stack_push(&s, 60);
-  printf("再入栈 60：");
-  stack_print(&s);
+  printf("\n=== 4. 链栈不受固定容量限制 ===\n");
+  for (int i = 0; i < 1000; ++i) {
+    lstack_push(&stack, i);
+  }
+  printf("连续入栈 1000 个后，size = %d，栈顶 = ", lstack_size(&stack));
+  lstack_peek(&stack, &value);
+  printf("%d\n", value);
 
-  stack_destroy(&s);
+  lstack_destroy(&stack);
   return 0;
 }

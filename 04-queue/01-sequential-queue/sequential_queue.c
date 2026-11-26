@@ -1,76 +1,143 @@
 /*
- * 普通顺序队列（存在“假溢出”问题）
+ * 普通顺序队列（会产生“假溢出”）—— 完整操作版
+ * ------------------------------------------------------------
+ * 约定：
+ *   front 指向队头元素
+ *   rear  指向队尾元素的下一个空位
+ *   count 记录当前元素个数
  *
- * front 指向队头元素，rear 指向队尾元素的下一个位置。
- * 出队时 front 后移，前面的空间不会复用；当 rear 到达数组末尾时，
- * 即使前面还有空位，也不能再入队，这就是假溢出。
- * 解决方式见 02-circular-queue。
+ * 为什么会有假溢出：
+ *   出队只让 front 后移，前面的空间没有复用。
+ *   当 rear 走到数组末尾时，即使 front 前面还有空位，也不能再入队。
+ *
+ * 普通队列适合理解 FIFO 和假溢出；实际工程一般用循环队列。
  */
+
 #include <stdio.h>
 
-#define QUEUE_SIZE 6
+#define QUEUE_CAPACITY 8
 
 typedef struct {
-  int data[QUEUE_SIZE];
+  int data[QUEUE_CAPACITY];
   int front;
   int rear;
-} SeqQueue;
+  int count;
+} ArrayQueue;
 
-void queue_init(SeqQueue *q) {
-  q->front = 0;
-  q->rear = 0;
+/* ------------------------- 初始化与状态 ------------------------- */
+
+void aq_init(ArrayQueue *queue) {
+  if (queue != NULL) {
+    queue->front = 0;
+    queue->rear = 0;
+    queue->count = 0;
+  }
 }
 
-int queue_empty(const SeqQueue *q) { return q->front == q->rear; }
-int queue_full(const SeqQueue *q) { return q->rear == QUEUE_SIZE; }
+int aq_empty(const ArrayQueue *queue) {
+  return queue == NULL || queue->count == 0;
+}
 
-int queue_push(SeqQueue *q, int value) {
-  if (queue_full(q)) {
+/*
+ * 注意：这里的 full 是“rear 到达数组末尾”，不是 count == capacity。
+ * 这正是假溢出的来源：数组前面可能还有空位，但 rear 不能再往后走。
+ */
+int aq_full(const ArrayQueue *queue) {
+  return queue != NULL && queue->rear == QUEUE_CAPACITY;
+}
+
+int aq_size(const ArrayQueue *queue) { return queue == NULL ? 0 : queue->count; }
+
+void aq_clear(ArrayQueue *queue) {
+  if (queue != NULL) {
+    queue->front = 0;
+    queue->rear = 0;
+    queue->count = 0;
+  }
+}
+
+/* ------------------------- 入队 / 出队 ------------------------- */
+
+int aq_enqueue(ArrayQueue *queue, int value) {
+  if (queue == NULL || aq_full(queue)) {
     return 0;
   }
-  q->data[q->rear++] = value;
+  queue->data[queue->rear++] = value;
+  queue->count++;
   return 1;
 }
 
-int queue_pop(SeqQueue *q, int *out_value) {
-  if (queue_empty(q)) {
+int aq_dequeue(ArrayQueue *queue, int *out_value) {
+  if (queue == NULL || aq_empty(queue)) {
     return 0;
   }
-  *out_value = q->data[q->front++];
+  if (out_value != NULL) {
+    *out_value = queue->data[queue->front];
+  }
+  queue->front++;
+  queue->count--;
   return 1;
 }
 
-void queue_print(const SeqQueue *q) {
-  printf("front=%d rear=%d: ", q->front, q->rear);
-  for (int i = q->front; i < q->rear; ++i) {
-    printf("%d ", q->data[i]);
+int aq_peek(const ArrayQueue *queue, int *out_value) {
+  if (queue == NULL || aq_empty(queue) || out_value == NULL) {
+    return 0;
+  }
+  *out_value = queue->data[queue->front];
+  return 1;
+}
+
+void aq_print(const ArrayQueue *queue, const char *name) {
+  printf("%s：size=%d，front=%d，rear=%d\n", name, aq_size(queue),
+         queue == NULL ? 0 : queue->front, queue == NULL ? 0 : queue->rear);
+  printf("  数组：");
+  for (int i = 0; i < QUEUE_CAPACITY; ++i) {
+    if (queue != NULL && i >= queue->front && i < queue->rear) {
+      printf("[%d]=%d ", i, queue->data[i]);
+    } else {
+      printf("[%d]=空 ", i);
+    }
   }
   printf("\n");
 }
 
+/* ------------------------- 测试 ------------------------- */
+
 int main(void) {
-  SeqQueue q;
-  queue_init(&q);
+  ArrayQueue queue;
+  aq_init(&queue);
 
-  for (int i = 1; i <= 4; ++i) {
-    queue_push(&q, i * 10);
+  printf("=== 1. 入队 ===\n");
+  for (int i = 1; i <= 5; ++i) {
+    aq_enqueue(&queue, i * 10);
   }
-  printf("入队 10..40：");
-  queue_print(&q);
+  aq_print(&queue, "入队 10..50");
 
+  printf("\n=== 2. 出队 ===\n");
   int value;
-  queue_pop(&q, &value);
-  queue_pop(&q, &value);
-  printf("出队两次（%d, %d）：", 10, 20);
-  queue_print(&q);
+  for (int i = 0; i < 3; ++i) {
+    if (aq_dequeue(&queue, &value)) {
+      printf("出队 = %d\n", value);
+    }
+  }
+  aq_print(&queue, "出队 3 次后");
 
-  /* 再入队两个，rear 到达 6，触发“满”的判断 */
-  queue_push(&q, 50);
-  queue_push(&q, 60);
-  printf("再入队 50、60：");
-  queue_print(&q);
+  printf("\n=== 3. 继续入队，观察假溢出 ===\n");
+  for (int i = 0; i < 3; ++i) {
+    printf("入队 %d：%s\n", 60 + i * 10,
+           aq_enqueue(&queue, 60 + i * 10) ? "成功" : "失败");
+  }
+  printf("入队 90：%s\n", aq_enqueue(&queue, 90) ? "成功" : "失败（假溢出）");
+  aq_print(&queue, "再入队后");
+  printf("当前 size=%d，capacity=%d\n", aq_size(&queue), QUEUE_CAPACITY);
+  printf("说明：数组前面还有 %d 个空位，但 rear 已到末尾，无法继续入队。\n",
+         queue.front);
 
-  printf("此时 front=%d，前面已有 2 个空位，但 rear=%d 无法再入队（假溢出）\n",
-         q.front, q.rear);
+  printf("\n=== 4. 清空与边界 ===\n");
+  aq_clear(&queue);
+  printf("清空后为空：%s\n", aq_empty(&queue) ? "是" : "否");
+  printf("空队出队：%s\n", aq_dequeue(&queue, &value) ? "成功" : "失败");
+  printf("空队取队头：%s\n", aq_peek(&queue, &value) ? "成功" : "失败");
+
   return 0;
 }

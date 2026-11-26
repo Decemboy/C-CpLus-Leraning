@@ -1,119 +1,147 @@
+/*
+ * 顺序栈（固定容量）—— 完整操作版
+ * ------------------------------------------------------------
+ * 约定：
+ *   top 表示“栈中元素个数”，也正好是下一个入栈位置的下标。
+ *   空栈：top == 0
+ *   栈满：top == capacity
+ *   栈顶元素：data[top - 1]
+ *
+ * 为什么这样设计：
+ *   - 入栈：data[top++] = x
+ *   - 出栈：x = data[--top]
+ *   - 空栈和满栈判断都直接和 0/capacity 比较
+ *
+ * 易错点：
+ *   - 出栈前必须判空
+ *   - 入栈前必须判满
+ *   - 出栈只是逻辑删除，不清理数组内容也可以
+ *   - 固定容量栈不适合动态规模，扩容版见 stack_plus.c
+ */
+
 #include <stdio.h>
-#include <stdlib.h>
-// 栈（stack）
-#define STACK_LEN 10 //栈的最大容量宏定义为10
 
-typedef struct Mystack {  // 顺序结构的栈
-  int dataArr[STACK_LEN]; //分配一个可以存放10个数据的数组（栈的储存空间）
-  int top;//栈顶指针 栈顶元素的位置
-  /* 
-  top的含义：
-  top=0 栈为空（没有元素）
-  top=n 栈中有n个元素 栈顶元素在dataArr[n-1]位置
-  top=STACK_LEN 栈满（无法再入栈） 因为数组的空间有限 会出现满栈的情况
-  */
-} STACK;
-// 创建
-STACK* initStack() { //initialize 初始化
-  //为栈结构分配内存
-  STACK* pStack = (STACK*)malloc(sizeof(STACK));
-  //malloc分配的是随机垃圾值 判断内存分配失败的情况
-  if (NULL == pStack) {
-    return NULL;
+#define STACK_CAPACITY 8
+
+typedef struct {
+  int data[STACK_CAPACITY];
+  int top;
+} SeqStack;
+
+/* ------------------------- 初始化与状态 ------------------------- */
+
+void stack_init(SeqStack *stack) {
+  if (stack != NULL) {
+    stack->top = 0;
   }
-  //初始化栈顶指针 顶部为0
-  pStack->top = 0;
-  //返回栈的指针
-  return pStack;
 }
-//判断栈满
-int fullStack(STACK* pStack) {
-  //检查栈是否存在 指针非空
-  if (NULL == pStack) {
-    printf("栈不存在\n");
+
+int stack_empty(const SeqStack *stack) {
+  return stack == NULL || stack->top == 0;
+}
+
+int stack_full(const SeqStack *stack) {
+  return stack != NULL && stack->top == STACK_CAPACITY;
+}
+
+int stack_size(const SeqStack *stack) { return stack == NULL ? 0 : stack->top; }
+
+void stack_clear(SeqStack *stack) {
+  if (stack != NULL) {
+    stack->top = 0;
+  }
+}
+
+/* ------------------------- 入栈 / 出栈 ------------------------- */
+
+int stack_push(SeqStack *stack, int value) {
+  if (stack == NULL || stack_full(stack)) {
     return 0;
   }
-  //栈顶指针=>最大长度 栈满返回1 否则返回0
-  if (pStack->top >= STACK_LEN) {
-    return 1;
-  }
-  //0表示栈未满或者栈不存在
-  return 0;
+  stack->data[stack->top++] = value;
+  return 1;
 }
-//栈空判断
-int emptyStack(STACK* pStack){
-  //检查栈是否存在
-  if (NULL == pStack) {
-    printf("栈不存在\n");
+
+int stack_pop(SeqStack *stack, int *out_value) {
+  if (stack == NULL || stack_empty(stack)) {
     return 0;
   }
-  //top 栈顶为0 返回1 否则返回0
-  if(0==pStack->top){
-    return 1;
+  stack->top--;
+  if (out_value != NULL) {
+    *out_value = stack->data[stack->top];
   }
-  //0表示栈不存在或者栈空
-  return 0;
+  return 1;
 }
-//入栈
-void pushStack(STACK* pStack, int val) {
-  //栈不存在直接返回
-  if (NULL == pStack) {
-    printf("栈不存在，不能入栈\n");
-    return;
-  }
-  //栈满直接返回
-  if(fullStack(pStack)==1){
-    printf("栈已满，不能入栈\n");
-    return;
-  }
-  //将值存入栈顶 然后top+1
-  //因为第一开始初始化栈 所以是空栈 向一个底部密封的容器添加数据 栈顶指针上移
-  pStack->dataArr[pStack->top++] = val;
-}
-//出栈
-void popStack(STACK*pStack){
-  //判断栈是否存在
-  if (NULL == pStack) {
-    printf("栈不存在，不能出栈\n");
-    return;
-  }
-  //判断是否是空栈 
-  if(1==emptyStack(pStack)){
-    printf("栈为空，不能出栈\n");
-    return;
-  }
-  //栈顶指针下移（逻辑删除栈顶元素）
-  //栈顶元素不在被访问 也就是越界处理 并不是实际上的删除
-  pStack->top--;
-}
-//获取栈顶元素 
-//因为第一开始定义就是top 栈顶元素的位置 所以获取栈顶元素
-int topStack(STACK* pStack) {  //这边的pStack指针 我们认为应该是一个非空指针 因为空指针没法用
-  //正常表示 如果pStack为空 会出错
-  //top 元素个数 数组下标从0开始
-  return pStack->dataArr[pStack->top-1]; 
-}
-//释放栈的内存
-//用二级指针 要修改原指针的指向（置空）
-void clearStack(STACK**pStack){
-  //栈指针非空
-  if(NULL!=*pStack){
-  //释放栈的堆内存
-    free(*pStack);
-  //指针置空
-    *pStack = NULL;
-  }
-}
-int main() {
-  //初始化栈 栈为空栈（top=0）
-  STACK* pStack=NULL;
-  pStack = initStack();
-  pushStack(pStack, 1);
-  pushStack(pStack, 2);
-  popStack(pStack);
-  pushStack(pStack, 3);
-  int val = topStack(pStack);
-  printf("栈顶元素：%d\n", val);
 
-  return 0; 
+/* 只读栈顶，不出栈 */
+int stack_peek(const SeqStack *stack, int *out_value) {
+  if (stack == NULL || stack_empty(stack) || out_value == NULL) {
+    return 0;
+  }
+  *out_value = stack->data[stack->top - 1];
+  return 1;
+}
+
+/* ------------------------- 打印 ------------------------- */
+
+void stack_print(const SeqStack *stack, const char *name) {
+  printf("%s：size=%d，bottom [", name, stack_size(stack));
+  if (stack != NULL) {
+    for (int i = 0; i < stack->top; ++i) {
+      printf("%d%s", stack->data[i], i + 1 == stack->top ? "" : ", ");
+    }
+  }
+  printf("] top\n");
+}
+
+/* ------------------------- 测试 ------------------------- */
+
+int main(void) {
+  SeqStack stack;
+  stack_init(&stack);
+
+  printf("=== 1. 入栈 ===\n");
+  for (int i = 1; i <= 5; ++i) {
+    if (!stack_push(&stack, i * 10)) {
+      printf("入栈 %d 失败\n", i * 10);
+    }
+  }
+  stack_print(&stack, "入栈 10..50");
+
+  printf("\n=== 2. 栈顶与出栈 ===\n");
+  int top;
+  if (stack_peek(&stack, &top)) {
+    printf("当前栈顶 = %d\n", top);
+  }
+  int value;
+  if (stack_pop(&stack, &value)) {
+    printf("出栈 = %d\n", value);
+  }
+  if (stack_pop(&stack, &value)) {
+    printf("再出栈 = %d\n", value);
+  }
+  stack_print(&stack, "两次出栈后");
+
+  printf("\n=== 3. 空栈边界 ===\n");
+  stack_clear(&stack);
+  printf("清空后为空：%s\n", stack_empty(&stack) ? "是" : "否");
+  printf("空栈出栈：%s\n", stack_pop(&stack, &value) ? "成功" : "失败");
+  printf("空栈取栈顶：%s\n", stack_peek(&stack, &value) ? "成功" : "失败");
+
+  printf("\n=== 4. 满栈边界 ===\n");
+  for (int i = 0; i < STACK_CAPACITY; ++i) {
+    stack_push(&stack, i + 1);
+  }
+  stack_print(&stack, "压满");
+  printf("再入栈 99：%s\n", stack_push(&stack, 99) ? "成功" : "失败（栈满）");
+
+  printf("\n=== 5. 逆序输出应用 ===\n");
+  printf("从栈顶到栈底：");
+  while (!stack_empty(&stack)) {
+    stack_pop(&stack, &value);
+    printf("%d ", value);
+  }
+  printf("\n");
+
+  return 0;
 }
