@@ -56,8 +56,6 @@ void delList(LL** pList) {  // 链表管理结构的二级指针
     // 检查链表是否存在（若*pList为NULL 说明链表已销毁或未创建） 直接返回并提示
     //*pList = main 函数里那个链表指针本身
   }
-  NODE* pTemp = NULL;
-  // 定义临时指针 用于保存待释放的节点地址
   if ((*pList)->pHead) {
     NODE* pCur = (*pList)->pHead;
     NODE* pNext = NULL;

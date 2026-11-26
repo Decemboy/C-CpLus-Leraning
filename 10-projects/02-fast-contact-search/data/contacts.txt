@@ -1,0 +1,5 @@
+张明|13800000001|zhangming@example.com|同学
+李雪|13800000002|lixue@example.com|同学
+王浩|13800000003|wanghao@example.com|同事
+陈晨|13800000004|chenchen@example.com|家人
+赵磊|13800000005|zhaolei@example.com|客户

@@ -208,8 +208,8 @@ int main(void){
   deleteNode(pList, 3);
   deleteNode(pList, 1);
   //查找指定位置数据
-  int n;
-  n=findData(pList, 1);
+  int n = findData(pList, 1);
+  printf("下标 1 的数据：%d\n", n);
   delList(&pList);
   //调用delList销毁链表（传入pList的地址 因为函数需要二级指针）
   return 0; 

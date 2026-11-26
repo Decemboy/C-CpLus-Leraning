@@ -113,6 +113,7 @@ int main() {
   popStack(pStack);
   pushStack(pStack, 3);
   int val = topStack(pStack);
+  printf("栈顶元素：%d\n", val);
 
   return 0; 
 }

@@ -158,8 +158,8 @@ int main() {
     deletNode(pList,0);
     deletNode(pList,2);
 
-    int tmp;
-    tmp = findNode(pList, 1);
+    int tmp = findNode(pList, 1);
+    printf("findNode(1) = %d\n", tmp);
 
 
     deletList(&pList);

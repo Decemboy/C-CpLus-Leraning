@@ -16,7 +16,7 @@ C++ 面向对象（课程中，暂不拆分）
         ↓
 数组与广义表 → 线性表 → 栈 → 队列 → 串
         ↓
-树 → 图 → 查找 → 排序
+树 → 图 → 查找 → 排序 → 综合项目
 ```
 
 ## 目录结构
@@ -177,11 +177,23 @@ C-Cpp-Learning/
 │       ├── external_merge_sort.c
 │       └── loser_tree.c
 │
+├── 10-projects/                     # 综合项目
+│   ├── README.md
+│   ├── 01-student-staff-management/
+│   │   ├── main.c
+│   │   ├── README.md
+│   │   └── data/
+│   │       ├── students.txt
+│   │       └── staff.txt
+│   └── 02-fast-contact-search/
+│       ├── main.c
+│       ├── README.md
+│       └── data/
+│           └── contacts.txt
+│
 ├── .gitignore
 └── README.md
 ```
-
-> `02-linear-list/06-classic-problems/` 目前只是占位目录，链表经典题代码在 `02-linear-list/02-single-linked-list/classic_problems.c`，避免重复维护。
 
 ## 各文件夹作用
 
@@ -370,6 +382,34 @@ C-Cpp-Learning/
 - 非负整数且位数不多：基数排序。
 - 数据量大于内存：外部排序（多路归并 + 败者树）。
 
+## 10-projects —— 项目实战
+
+这一部分是把前面的数据结构组合起来做的完整小项目，均使用 C 语言实现，和 `01`～`09` 的代码保持同一套编译环境。C++ 面向对象版本仍统一留在 `00-cpp-oop/`，课程结束后再整理。
+
+| 项目 | 核心技术 | 主要功能 |
+| --- | --- | --- |
+| `01-student-staff-management` | 动态顺序表、`qsort`、文件读写 | 学生/职工双模式，增删改查、排序、统计、保存加载 |
+| `02-fast-contact-search` | 动态数组 + 双哈希表（链地址法） | 姓名/电话 O(1) 精确查找、前缀/模糊查找、增删改、性能演示 |
+
+### 01-student-staff-management —— 学生 / 职工信息管理系统
+
+- 学生、职工两类记录分开保存，菜单里一键切换。
+- 字段：编号、姓名、性别、年龄、学院/部门、班级/职位、电话、邮箱、成绩/月薪。
+- 支持按编号精确查找、按姓名关键字查找、按电话查找。
+- 支持按编号、姓名、年龄、成绩/月薪排序。
+- 支持人数、平均年龄、平均成绩/月薪、性别、院系分布统计。
+- 数据保存在 `data/students.txt`、`data/staff.txt`，退出自动保存。
+- 详细说明：[`10-projects/01-student-staff-management/README.md`](10-projects/01-student-staff-management/README.md)
+
+### 02-fast-contact-search —— 快速查找通讯录
+
+- 联系人保存在动态数组里，姓名和电话各建一张哈希表。
+- 按姓名、电话精确查找平均 O(1)；前缀/关键字查找为 O(n) 补充功能。
+- 支持添加、删除、修改、按姓名排序、分组统计。
+- 内置 20,000 条模拟数据的“哈希 vs 顺序查找”性能演示。
+- 数据保存在 `data/contacts.txt`，退出自动保存。
+- 详细说明：[`10-projects/02-fast-contact-search/README.md`](10-projects/02-fast-contact-search/README.md)
+
 ## 重点代码索引
 
 | 主题 | 推荐先看 |
@@ -388,6 +428,8 @@ C-Cpp-Learning/
 | 关键路径 | `07-graph/06-critical-path/critical_path.c` |
 | 哈希表 | `08-search/04-hash/` |
 | 排序综合对比 | `09-sort/06-comparison/compare_sort.c` |
+| 学生/职工管理系统 | `10-projects/01-student-staff-management/main.c` |
+| 快速查找通讯录 | `10-projects/02-fast-contact-search/main.c` |
 
 ## 编译与运行
 
@@ -453,6 +495,7 @@ git push origin main
 ## 说明
 
 - `00-cpp-oop/` 的 C++ 课程代码**暂时不拆分**，课程结束后再整理。
+- `10-projects/` 的两个项目是 C 语言综合练习；如果课程要求 C++ 面向对象版本，课程结束后再统一改写。
 - `02-linear-list/02-single-linked-list/test.c` 是早期单链表草稿，保留用于对比学习。
 - `09-sort/02-exchange/bubble_sort_array_input.c` 是早期“输入数组 + 冒泡排序”练习，保留原始写法。
 - 仓库早期误提交的 `test.exe` 已移除，`.gitignore` 已忽略 `*.exe`、`*.o` 等编译产物。
@@ -462,6 +505,7 @@ git push origin main
 - 课程结束后拆分 `00-cpp-oop/`，按“类与对象、构造/析构、组合、继承、项目”整理。
 - 补充更多树、图、动态规划、字符串算法题。
 - 给重点算法补充输入输出样例和测试数据。
+- 给两个综合项目补充更多业务字段、导入导出和单元测试。
 
 ## License
 
