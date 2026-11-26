@@ -1,193 +1,393 @@
 # C-Cpp-Learning
 
-个人 C/C++ 学习仓库：包含 C 语言数据结构实现和 C++ 面向对象练习。代码按学习顺序编号，方便回顾和继续补充。
+个人 C/C++ 学习仓库：**C++ 面向对象编程课程练习** + **C 语言数据结构与算法实现**。
 
 - 仓库地址：https://github.com/hz-toby/C-Cpp-Learning
 - 开发环境：Windows + VS Code + MinGW-w64 GCC
-- 代码语言：C / C++
+- C 代码标准：C11
+- 编码：全仓库统一 UTF-8，控制台输出中文不乱码
+
+> **C++ 代码说明**：`00-cpp-oop/` 是面向对象编程课程代码，课程期间**统一放在这里，暂不拆分**，方便上课查阅；等课程结束后再按主题整理。
 
 ## 学习路线
 
-C++ 类与对象 → 数组与排序 → 线性表 → 栈 → 队列 → 树 → 图
+```text
+C++ 面向对象（课程中，暂不拆分）
+        ↓
+数组与广义表 → 线性表 → 栈 → 队列 → 串
+        ↓
+树 → 图 → 查找 → 排序
+```
 
 ## 目录结构
 
 ```text
 C-Cpp-Learning/
-├── .vscode/
-│   ├── .gitignore
+├── .vscode/                         # UTF-8、编译、调试、Code Runner 配置
 │   ├── c_cpp_properties.json
 │   ├── launch.json
 │   ├── settings.json
 │   ├── tasks.json
-│   └── utf8_console.h
-├── 00-cpp-oop/
+│   ├── utf8_console.h
+│   └── .gitignore
+│
+├── 00-cpp-oop/                      # C++ 面向对象课程代码（暂不拆分）
 │   ├── 01-class-basics/
-│   │   ├── clock_run.cpp
-│   │   ├── test.cpp
-│   │   └── test1.cpp
 │   ├── 02-constructors-destructors/
-│   │   ├── Homework.cpp
-│   │   └── Homework22.cpp
 │   ├── 03-composition/
-│   │   ├── Homework1.cpp
-│   │   ├── Homework2.cpp
-│   │   ├── Homework3.cpp
-│   │   └── Homework4.cpp
 │   ├── 04-inheritance/
-│   │   ├── kaoshi.cpp
-│   │   └── test5.cpp
 │   ├── 05-mini-project/
-│   │   └── wuziqi.cpp
 │   └── 99-drafts/
-│       ├── class.cpp
-│       └── test4.cpp
-├── 01-array-and-sort/
-│   └── index_two-dimension.c
-├── 02-linear-list/
+│
+├── 01-array-and-generalized-list/   # 数组与广义表
+│   ├── 01-two-dimension/
+│   │   └── address_calculation.c
+│   ├── 02-special-matrix/
+│   │   ├── symmetric_matrix.c
+│   │   └── triangular_matrix.c
+│   ├── 03-sparse-matrix/
+│   │   ├── triple_tuple.c
+│   │   └── cross_linked_list.c
+│   └── 04-generalized-list/
+│       └── generalized_list.c
+│
+├── 02-linear-list/                  # 线性表
 │   ├── 01-sequence-list/
 │   │   └── sequence_list.c
 │   ├── 02-single-linked-list/
 │   │   ├── chained_list_single.c
-│   │   └── test.c
+│   │   └── test.c                   # 早期草稿
 │   ├── 03-double-linked-list/
 │   │   └── chained_list_double.c
-│   └── 04-circular-linked-list/
-│       └── chained_list_cycle.c
-├── 03-stack/
+│   ├── 04-circular-linked-list/
+│   │   └── chained_list_cycle.c
+│   ├── 05-static-linked-list/
+│   │   └── static_linked_list.c
+│   ├── 06-classic-problems/
+│   │   └── classic_problems.c
+│   └── 07-performance/
+│       └── compare.c
+│
+├── 03-stack/                        # 栈
 │   ├── 01-sequential-stack/
 │   │   └── stack.c
-│   └── 02-dynamic-stack/
-│       └── stack_plus.c
-├── 04-queue/
-│   └── 01-linked-queue/
-│       └── queue_plus.c
+│   ├── 02-dynamic-stack/
+│   │   └── stack_plus.c
+│   ├── 03-linked-stack/
+│   │   └── linked_stack.c
+│   └── 04-applications/
+│       ├── bracket_matching.c
+│       ├── infix_to_postfix.c
+│       └── recursion_backtracking.c
+│
+├── 04-queue/                        # 队列
+│   ├── 01-sequential-queue/
+│   │   └── sequential_queue.c
+│   ├── 02-circular-queue/
+│   │   └── circular_queue.c
+│   ├── 03-linked-queue/
+│   │   └── queue_plus.c
+│   ├── 04-deque-priority/
+│   │   ├── deque.c
+│   │   └── priority_queue.c
+│   └── 05-applications/
+│       ├── bfs_grid.c
+│       └── task_scheduler.c
+│
+├── 05-string/                       # 串
+│   ├── 01-storage/
+│   │   └── string_storage.c
+│   ├── 02-bf/
+│   │   └── bf_match.c
+│   └── 03-kmp/
+│       └── kmp.c
+│
+├── 06-tree/                         # 树
+│   ├── 01-basics/
+│   │   └── tree_storage.c
+│   ├── 02-binary-tree/
+│   │   ├── binary_tree_properties.c
+│   │   ├── binary_tree_traversal.c
+│   │   └── build_from_traversal.c
+│   ├── 03-threaded-binary-tree/
+│   │   └── threaded_binary_tree.c
+│   ├── 04-tree-forest/
+│   │   └── tree_forest_conversion.c
+│   ├── 05-huffman/
+│   │   └── huffman.c
+│   ├── 06-search-tree/
+│   │   └── bst.c
+│   ├── 07-avl/
+│   │   └── avl.c
+│   ├── 08-b-tree/
+│   │   ├── b_tree.c
+│   │   └── b_plus_tree.c
+│   └── 09-red-black-tree/
+│       └── red_black_tree.c
+│
+├── 07-graph/                        # 图
+│   ├── 01-storage/
+│   │   ├── adjacency_matrix.c
+│   │   ├── adjacency_list.c
+│   │   ├── cross_linked_list.c
+│   │   └── adjacency_multilist.c
+│   ├── 02-traversal/
+│   │   └── dfs_bfs.c
+│   ├── 03-minimum-spanning-tree/
+│   │   ├── prim.c
+│   │   └── kruskal.c
+│   ├── 04-shortest-path/
+│   │   ├── dijkstra.c
+│   │   ├── floyd.c
+│   │   └── bellman_ford.c
+│   ├── 05-topological-sort/
+│   │   └── topological_sort.c
+│   └── 06-critical-path/
+│       └── critical_path.c
+│
+├── 08-search/                       # 查找
+│   ├── 01-linear-search/
+│   │   └── sequential_search.c
+│   ├── 02-binary-search/
+│   │   └── binary_search.c
+│   ├── 03-block-search/
+│   │   └── block_search.c
+│   └── 04-hash/
+│       ├── hash_open_addressing.c
+│       └── hash_chaining.c
+│
+├── 09-sort/                         # 排序
+│   ├── 01-insertion/
+│   │   ├── insertion_sort.c
+│   │   └── shell_sort.c
+│   ├── 02-exchange/
+│   │   ├── bubble_sort.c
+│   │   ├── quick_sort.c
+│   │   └── bubble_sort_array_input.c # 早期数组练习
+│   ├── 03-selection/
+│   │   ├── selection_sort.c
+│   │   └── heap_sort.c
+│   ├── 04-merge/
+│   │   └── merge_sort.c
+│   ├── 05-radix/
+│   │   └── radix_sort.c
+│   ├── 06-comparison/
+│   │   └── compare_sort.c
+│   └── 07-external/
+│       ├── external_merge_sort.c
+│       └── loser_tree.c
+│
 ├── .gitignore
 └── README.md
 ```
 
-## 目录说明
+> `02-linear-list/06-classic-problems/` 目前只是占位目录，链表经典题代码在 `02-linear-list/02-single-linked-list/classic_problems.c`，避免重复维护。
 
-### 00-cpp-oop —— C++ 面向对象练习
+## 各文件夹作用
 
-`00` 表示 C++ 基础练习，作为数据结构的预备内容；和后面的数据结构目录分开，避免代码混在一起。
+### 00-cpp-oop —— C++ 面向对象编程（课程中，暂不拆分）
 
-#### 01-class-basics —— 类与对象基础
+课程代码统一保留在这里，方便上课查阅。课程结束后再按“类与对象、构造/析构、组合、继承、小项目”细分。
 
-| 文件 | 说明 |
+| 子目录 | 内容 |
 | --- | --- |
-| `clock_run.cpp` | `Time` 类：输入 `g` 秒数加一，输入 `q` 退出，练习构造函数和成员函数。 |
-| `test.cpp` | `student` 类的静态成员、`const` 成员，以及 `Point` 的友元函数 `distance`，练习 `static`、`const` 和友元。 |
-| `test1.cpp` | `Cstudent_HZ` 学生信息统计，使用 `static totalStudents` 和 `majorCounts` 记录人数，练习静态成员和数组计数。 |
+| `01-class-basics` | 类与对象、静态成员、`const` 成员、友元 |
+| `02-constructors-destructors` | 构造函数、析构函数、拷贝构造、动态内存 |
+| `03-composition` | 对象组合、场景类、文件读写 |
+| `04-inheritance` | 公有/保护继承、构造顺序 |
+| `05-mini-project` | 五子棋小项目 |
+| `99-drafts` | 草稿（`class.cpp` 没有 `main`，不能单独运行） |
 
-#### 02-constructors-destructors —— 构造、析构与动态内存
+### 01-array-and-generalized-list —— 数组与广义表
 
-| 文件 | 说明 |
+| 文件 | 知识点 |
 | --- | --- |
-| `Homework.cpp` | `CStudent_HZ` 抛体运动：用数组记录轨迹点，计算最高点、飞行时间和落点。 |
-| `Homework22.cpp` | `Cstudent_HZ` 火箭燃料飞行：构造函数、拷贝构造函数、析构函数和 `new/delete`，练习深拷贝。 |
-
-#### 03-composition —— 对象组合
-
-| 文件 | 说明 |
-| --- | --- |
-| `Homework1.cpp` | `Juxing`、`Circle`、`Cstudent_HZ` 组合成机器人 A/B，支持 WASD 移动、距离计算和拷贝构造。 |
-| `Homework2.cpp` | `CCircle`、`CRectangle`、`Robot` 组合，WASD 移动并输出圆和矩形四个点。 |
-| `Homework3.cpp` | `Rectangle`、`Circle`、`Scene` 场景组合，计算面积、周长，支持移动和缩放。 |
-| `Homework4.cpp` | `Part`、`Computer` 组合，键盘输入电脑配置并写入 `Computer.txt`。 |
-
-#### 04-inheritance —— 继承
-
-| 文件 | 说明 |
-| --- | --- |
-| `kaoshi.cpp` | `Point` 基类，`Circle` 使用 `protected` 继承，练习继承和成员访问。 |
-| `test5.cpp` | `Person` 基类，`Student`、`Teacher` 继承，`School` 组合多个对象，练习继承和构造顺序。 |
-
-#### 05-mini-project —— 小项目
-
-| 文件 | 说明 |
-| --- | --- |
-| `wuziqi.cpp` | 19×19 五子棋，落子、切换颜色、简单横向判胜。 |
-
-#### 99-drafts —— 草稿
-
-| 文件 | 说明 |
-| --- | --- |
-| `class.cpp` | `Circle` 构造、析构、拷贝构造草稿，没有 `main`，不能单独运行。 |
-| `test4.cpp` | `CPoint`、`Algorithm` 最近点练习，`pt` 数组没有初始化，运行结果不可靠。 |
-
-### 01-array-and-sort —— 数组与排序
-
-| 文件 | 说明 |
-| --- | --- |
-| `index_two-dimension.c` | 文件名沿用旧名，实际内容是一维动态数组练习：用 `calloc` 申请内存，读取 n 个整数后冒泡排序（从大到小），再打印结果。 |
+| `01-two-dimension/address_calculation.c` | 二维数组行优先/列优先地址公式 |
+| `02-special-matrix/symmetric_matrix.c` | 对称矩阵压缩存储、下标映射 |
+| `02-special-matrix/triangular_matrix.c` | 下三角/上三角矩阵压缩 |
+| `03-sparse-matrix/triple_tuple.c` | 稀疏矩阵三元组、转置 |
+| `03-sparse-matrix/cross_linked_list.c` | 十字链表（行链表 + 列链表） |
+| `04-generalized-list/generalized_list.c` | 广义表递归解析、深度、原子个数 |
 
 ### 02-linear-list —— 线性表
 
-#### 01-sequence-list —— 顺序表
-
-| 文件 | 说明 |
+| 文件 | 知识点 |
 | --- | --- |
-| `sequence_list.c` | 顺序表练习的占位文件，目前为空，后续在这里补充顺序表的增删改查。 |
+| `01-sequence-list/sequence_list.c` | 顺序表增删改查、动态扩容 |
+| `02-single-linked-list/chained_list_single.c` | 单链表尾插、按位置插入/删除/查找 |
+| `02-single-linked-list/test.c` | 早期单链表草稿 |
+| `03-double-linked-list/chained_list_double.c` | 双链表前驱/后继操作 |
+| `04-circular-linked-list/chained_list_cycle.c` | 循环链表、尾节点回指头节点 |
+| `05-static-linked-list/static_linked_list.c` | 静态链表（数组模拟、空闲链表） |
+| `06-classic-problems/classic_problems.c` | 链表反转、环检测、合并、相交节点 |
+| `07-performance/compare.c` | 顺序表 vs 链表：头插、尾插、随机访问 |
 
-#### 02-single-linked-list —— 单链表
+**顺序表与链表对比**
 
-| 文件 | 说明 |
-| --- | --- |
-| `chained_list_single.c` | 单链表完整实现：初始化、尾插、按位置插入、按位置删除、按位置查找、销毁。 |
-| `test.c` | 单链表的早期练习草稿，包含创建、尾插、插入、删除、查找等基础操作。 |
-
-#### 03-double-linked-list —— 双向链表
-
-| 文件 | 说明 |
-| --- | --- |
-| `chained_list_double.c` | 双向链表实现，节点同时保存 `pFront` 和 `pNext`，支持尾插、插入、删除和查找。 |
-
-#### 04-circular-linked-list —— 循环链表
-
-| 文件 | 说明 |
-| --- | --- |
-| `chained_list_cycle.c` | 循环链表实现，尾节点的 `pNext` 指回头节点；销毁时用 `do-while` 遍历，避免死循环。 |
+| 操作 | 顺序表 | 链表 |
+| --- | --- | --- |
+| 按位置访问 | O(1) | O(n) |
+| 头部插入/删除 | O(n)，要移动元素 | O(1) |
+| 尾部插入 | 均摊 O(1) | 维护尾指针时 O(1) |
+| 中间插入/删除 | O(n) | 找位置 O(n)，改指针 O(1) |
+| 空间 | 可能预留浪费，扩容要搬迁 | 每结点多一个指针，按需分配 |
+| 缓存友好 | 连续内存，命中率高 | 结点分散，指针跳转多 |
+| 适用场景 | 频繁随机访问、数量可估计 | 频繁插入删除、数量变化大 |
 
 ### 03-stack —— 栈
 
-#### 01-sequential-stack —— 顺序栈
-
-| 文件 | 说明 |
+| 文件 | 知识点 |
 | --- | --- |
-| `stack.c` | 固定容量为 10 的顺序栈，包含初始化、判满、判空、入栈、出栈、取栈顶、清空。 |
-
-#### 02-dynamic-stack —— 动态栈
-
-| 文件 | 说明 |
-| --- | --- |
-| `stack_plus.c` | 支持自动扩容的顺序栈，初始容量为 4，空间不足时用 `resizeStack` 扩容，并提供销毁函数。 |
+| `01-sequential-stack/stack.c` | 固定容量顺序栈 |
+| `02-dynamic-stack/stack_plus.c` | 动态扩容顺序栈 |
+| `03-linked-stack/linked_stack.c` | 链栈（头插/头删） |
+| `04-applications/bracket_matching.c` | 括号匹配 |
+| `04-applications/infix_to_postfix.c` | 中缀转后缀、后缀表达式求值 |
+| `04-applications/recursion_backtracking.c` | 递归调用、汉诺塔、N 皇后回溯 |
 
 ### 04-queue —— 队列
 
-#### 01-linked-queue —— 链式队列
-
-| 文件 | 说明 |
+| 文件 | 知识点 |
 | --- | --- |
-| `queue_plus.c` | 链式队列实现，维护 `head`、`tail` 和 `size`，支持入队、出队、取队头/队尾、清空、销毁和获取长度。 |
+| `01-sequential-queue/sequential_queue.c` | 普通顺序队列、假溢出 |
+| `02-circular-queue/circular_queue.c` | 循环队列、取模移动 |
+| `03-linked-queue/queue_plus.c` | 链队列、队头/队尾指针 |
+| `04-deque-priority/deque.c` | 双端队列（两端入队/出队） |
+| `04-deque-priority/priority_queue.c` | 优先队列（大顶堆） |
+| `05-applications/bfs_grid.c` | BFS 求网格最短路、路径回溯 |
+| `05-applications/task_scheduler.c` | 时间片轮转任务调度 |
 
-### .vscode —— 编辑器配置
+### 05-string —— 串
 
-| 文件 | 作用 |
+| 文件 | 知识点 |
 | --- | --- |
-| `settings.json` | 统一 UTF-8 编码、代码格式化、保存时自动格式化、Code Runner 在独立窗口运行。 |
-| `tasks.json` | Debug/Release 编译任务，使用 `gcc + -lstdc++`，同时支持 `.c` 和 `.cpp`，并强制包含 `utf8_console.h`。 |
-| `launch.json` | `gdb` 调试配置，F5 使用独立外部控制台，Debug/Release 都可用。 |
-| `c_cpp_properties.json` | MinGW64、C17、C++20 的 IntelliSense 配置。 |
-| `utf8_console.h` | 程序启动时自动把控制台输入/输出代码页切到 65001，解决中文乱码。 |
-| `.gitignore` | 编辑器目录内部的忽略规则。 |
+| `01-storage/string_storage.c` | 定长顺序存储、堆分配存储 |
+| `02-bf/bf_match.c` | BF 朴素匹配、比较次数统计 |
+| `03-kmp/kmp.c` | next 数组、nextval 优化、KMP 匹配 |
 
-### 根目录文件
+### 06-tree —— 树
 
-| 文件 | 说明 |
+| 文件 | 知识点 |
 | --- | --- |
-| `.gitignore` | 忽略 `*.exe`、`*.o`、`*.obj`、`*.ilk`、`*.pdb`、`*.stackdump` 等编译产物。 |
-| `README.md` | 本说明文档。 |
+| `01-basics/tree_storage.c` | 双亲表示法、孩子兄弟表示法 |
+| `02-binary-tree/binary_tree_properties.c` | 结点数、叶子数、深度、度、顺序存储 |
+| `02-binary-tree/binary_tree_traversal.c` | 前/中/后序递归 + 非递归、层序 |
+| `02-binary-tree/build_from_traversal.c` | 前序+中序、后序+中序还原二叉树 |
+| `03-threaded-binary-tree/threaded_binary_tree.c` | 中序线索化、沿线索遍历 |
+| `04-tree-forest/tree_forest_conversion.c` | 树/森林转二叉树、遍历对应关系 |
+| `05-huffman/huffman.c` | 哈夫曼树、WPL、哈夫曼编码 |
+| `06-search-tree/bst.c` | 二叉排序树查找/插入/删除 |
+| `07-avl/avl.c` | 平衡因子、LL/RR/LR/RL 旋转 |
+| `08-b-tree/b_tree.c` | 4 阶 B 树插入、分裂、查找 |
+| `08-b-tree/b_plus_tree.c` | 4 阶 B+ 树插入、叶子链表、范围查询 |
+| `09-red-black-tree/red_black_tree.c` | 红黑树插入、旋转、性质检查 |
+
+### 07-graph —— 图
+
+| 文件 | 知识点 |
+| --- | --- |
+| `01-storage/adjacency_matrix.c` | 邻接矩阵、度计算 |
+| `01-storage/adjacency_list.c` | 邻接表、出度/入度 |
+| `01-storage/cross_linked_list.c` | 有向图十字链表（出弧/入弧） |
+| `01-storage/adjacency_multilist.c` | 无向图邻接多重表 |
+| `02-traversal/dfs_bfs.c` | DFS 递归/非递归、BFS、连通分量 |
+| `03-minimum-spanning-tree/prim.c` | Prim 最小生成树 |
+| `03-minimum-spanning-tree/kruskal.c` | Kruskal + 并查集 |
+| `04-shortest-path/dijkstra.c` | Dijkstra 单源最短路、路径输出 |
+| `04-shortest-path/floyd.c` | Floyd 多源最短路 |
+| `04-shortest-path/bellman_ford.c` | Bellman-Ford、负权边、负权回路检测 |
+| `05-topological-sort/topological_sort.c` | Kahn 拓扑排序、环检测 |
+| `06-critical-path/critical_path.c` | AOE 网、ve/vl、关键活动 |
+
+**图算法选择**
+
+| 问题 | 算法 | 复杂度 | 适用 |
+| --- | --- | --- | --- |
+| 最小生成树 | Prim | O(V²) | 稠密图 |
+| 最小生成树 | Kruskal | O(E log E) | 稀疏图 |
+| 单源最短路 | Dijkstra | O(V²) | 非负权边 |
+| 单源最短路 | Bellman-Ford | O(VE) | 允许负权边 |
+| 多源最短路 | Floyd | O(V³) | 顶点少、允许负权边 |
+| 拓扑排序 | Kahn | O(V+E) | DAG、任务调度 |
+| 关键路径 | 拓扑 + 逆拓扑 | O(V+E) | AOE 工程进度 |
+
+### 08-search —— 查找
+
+| 文件 | 知识点 |
+| --- | --- |
+| `01-linear-search/sequential_search.c` | 顺序查找、哨兵优化、ASL |
+| `02-binary-search/binary_search.c` | 二分查找迭代/递归、判定树 |
+| `03-block-search/block_search.c` | 分块查找、索引表 |
+| `04-hash/hash_open_addressing.c` | 除留余数法、线性探测、二次探测 |
+| `04-hash/hash_chaining.c` | 链地址法、装填因子 |
+
+**常见 ASL**
+
+| 查找方式 | 成功 ASL | 失败 ASL / 备注 |
+| --- | --- | --- |
+| 顺序查找 | `(n+1)/2` | `n+1`（带哨兵） |
+| 折半查找 | 约 `log2(n+1)-1` | 与判定树有关 |
+| 分块查找 | 索引 ASL + 块内 ASL | 常取 `sqrt(n)+1` 量级 |
+| 哈希查找 | 与装填因子 α 有关 | α 越大冲突越多 |
+
+### 09-sort —— 排序
+
+| 文件 | 知识点 |
+| --- | --- |
+| `01-insertion/insertion_sort.c` | 直接插入、折半插入 |
+| `01-insertion/shell_sort.c` | 希尔排序、缩小增量 |
+| `02-exchange/bubble_sort.c` | 冒泡排序、提前结束优化 |
+| `02-exchange/quick_sort.c` | 快速排序、Lomuto 分区 |
+| `03-selection/selection_sort.c` | 简单选择排序 |
+| `03-selection/heap_sort.c` | 大顶堆、建堆、堆调整 |
+| `04-merge/merge_sort.c` | 二路归并、递归分治 |
+| `05-radix/radix_sort.c` | LSD 基数排序、桶 |
+| `06-comparison/compare_sort.c` | 8 种排序基准 + 稳定性演示 |
+| `07-external/external_merge_sort.c` | 多路平衡归并（模拟） |
+| `07-external/loser_tree.c` | 败者树多路归并 |
+
+**排序算法对比**
+
+| 算法 | 平均时间 | 最坏时间 | 空间 | 稳定性 |
+| --- | --- | --- | --- | --- |
+| 直接插入 | O(n²) | O(n²) | O(1) | 稳定 |
+| 折半插入 | O(n²) | O(n²) | O(1) | 稳定 |
+| 希尔排序 | 约 O(n^1.3) | O(n²) | O(1) | 不稳定 |
+| 冒泡排序 | O(n²) | O(n²) | O(1) | 稳定 |
+| 快速排序 | O(n log n) | O(n²) | O(log n) 栈 | 不稳定 |
+| 简单选择 | O(n²) | O(n²) | O(1) | 不稳定 |
+| 堆排序 | O(n log n) | O(n log n) | O(1) | 不稳定 |
+| 归并排序 | O(n log n) | O(n log n) | O(n) | 稳定 |
+| 基数排序 | O(d(n+r)) | O(d(n+r)) | O(n+r) | 稳定 |
+
+**选择建议**
+
+- 数据量小：直接插入、简单选择即可。
+- 基本有序：插入排序、冒泡排序（带优化）。
+- 一般随机数据、追求速度：快速排序。
+- 要求最坏也稳定 O(n log n)：堆排序 / 归并排序。
+- 要求稳定：归并排序、插入排序、冒泡排序。
+- 非负整数且位数不多：基数排序。
+- 数据量大于内存：外部排序（多路归并 + 败者树）。
+
+## 重点代码索引
+
+| 主题 | 推荐先看 |
+| --- | --- |
+| 链表经典题 | `02-linear-list/06-classic-problems/classic_problems.c` |
+| 顺序表 vs 链表 | `02-linear-list/07-performance/compare.c` |
+| 中缀转后缀 | `03-stack/04-applications/infix_to_postfix.c` |
+| KMP | `05-string/03-kmp/kmp.c` |
+| 二叉树非递归遍历 | `06-tree/02-binary-tree/binary_tree_traversal.c` |
+| 线索二叉树 | `06-tree/03-threaded-binary-tree/threaded_binary_tree.c` |
+| 哈夫曼编码 | `06-tree/05-huffman/huffman.c` |
+| AVL 旋转 | `06-tree/07-avl/avl.c` |
+| B 树 / B+ 树 | `06-tree/08-b-tree/` |
+| 红黑树 | `06-tree/09-red-black-tree/red_black_tree.c` |
+| 图的最短路 | `07-graph/04-shortest-path/` |
+| 关键路径 | `07-graph/06-critical-path/critical_path.c` |
+| 哈希表 | `08-search/04-hash/` |
+| 排序综合对比 | `09-sort/06-comparison/compare_sort.c` |
 
 ## 编译与运行
 
@@ -195,55 +395,73 @@ C-Cpp-Learning/
 
 1. 用 VS Code 打开仓库根目录。
 2. 打开任意 `.c` 或 `.cpp` 文件。
-3. `Ctrl+Shift+B` 编译当前文件；`F5` 使用独立外部控制台调试；`Ctrl+Alt+N` 用 Code Runner 在独立 cmd 窗口运行。
+3. `Ctrl+Shift+B`：编译当前文件。
+4. `F5`：使用独立外部控制台调试。
+5. `Ctrl+Alt+N`：Code Runner 在独立 cmd 窗口运行。
 
-Code Runner 和 F5 的调试配置都已经统一为 UTF-8，C 和 C++ 都可以直接使用。
+`.vscode` 已统一配置：
 
-### 方式二：Git Bash / 命令行
+- 源文件、终端、Code Runner 全部 UTF-8
+- MinGW GCC 编译 `.c` / `.cpp`
+- 自动包含 `utf8_console.h`，程序启动时把控制台切到 65001
+- 调试使用独立外部控制台，`scanf`/`cin` 可正常输入
+
+### 方式二：Git Bash
 
 ```bash
-# 编译 C 文件（以数组与排序为例）
-gcc -g -finput-charset=UTF-8 -fexec-charset=UTF-8 01-array-and-sort/index_two-dimension.c -o index_two-dimension.exe
+# 编译一个 C 示例（以 KMP 为例）
+gcc -std=c11 -Wall -Wextra \
+  -finput-charset=UTF-8 -fexec-charset=UTF-8 \
+  -include .vscode/utf8_console.h \
+  05-string/03-kmp/kmp.c -o kmp.exe
 
-# 运行 C 程序
-./index_two-dimension.exe
+# 运行
+./kmp.exe
 
-# 编译 C++ 文件（以 Time 时钟为例）
-g++ -g -finput-charset=UTF-8 -fexec-charset=UTF-8 00-cpp-oop/01-class-basics/clock_run.cpp -o clock_run.exe
+# 编译一个 C++ 示例（以时钟为例）
+g++ -std=c++17 -Wall -Wextra \
+  -finput-charset=UTF-8 -fexec-charset=UTF-8 \
+  -include .vscode/utf8_console.h \
+  00-cpp-oop/01-class-basics/clock_run.cpp -o clock_run.exe
 
-# 运行 C++ 程序
 ./clock_run.exe
 ```
 
-其他文件同理，把路径和文件名替换掉即可。
-
-## 如何添加新的学习代码
-
-1. C++ 基础练习放进 `00-cpp-oop/` 对应主题；数据结构练习放进 `01-04` 或后续 `05-tree`、`06-graph`。
-2. 文件名建议写成 `结构_功能.c` / `结构_功能.cpp`，例如 `binary_tree_traverse.c`。
-3. 每个源文件保持可以独立编译，包含自己的 `main` 函数。
-4. 新增后同步更新本 README 的目录结构和文件说明。
-5. 提交并推送：
+批量做语法检查（不生成 exe）：
 
 ```bash
-git add .
-git commit -m "feat: 新增 xxx"
-git push
+find . -path './00-cpp-oop' -prune -o -name '*.c' -print0 \
+  | xargs -0 -n1 gcc -std=c11 -Wall -Wextra -fsyntax-only
 ```
 
-## 后续计划
+## 如何新增学习代码
 
-- `05-tree`：二叉树、二叉搜索树、堆
-- `06-graph`：邻接矩阵、邻接表、DFS/BFS
-- `07-search-and-sort`：二分查找、快速排序、归并排序
+1. 先判断属于哪个大类，放进对应编号目录。
+2. 文件名建议：`结构_功能.c`，例如 `binary_tree_traversal.c`。
+3. 每个 `.c` 保持独立可编译，包含自己的 `main`。
+4. 中文注释可以保留，源文件统一 UTF-8。
+5. 新增后同步更新本 README 的目录树和文件说明。
+6. 提交并推送：
+
+```bash
+git status
+git add .
+git commit -m "feat: 新增 xxx 示例"
+git push origin main
+```
 
 ## 说明
 
-- `sequence_list.c` 目前是 0 字节的占位文件，后续补充内容。
-- `class.cpp` 没有 `main`，`test4.cpp` 的 `pt` 数组未初始化，这两个仅作为草稿保留。
-- 仓库早期误提交的 `test.exe` 已移除；根目录 `.gitignore` 已忽略所有编译产物。
-- `.vscode` 配置已与桌面 `c_c++` 同步，统一 UTF-8，并保留独立控制台窗口。
-- 代码中的注释主要用于个人学习记录，命名和写法会随着学习进度逐步规范。
+- `00-cpp-oop/` 的 C++ 课程代码**暂时不拆分**，课程结束后再整理。
+- `02-linear-list/02-single-linked-list/test.c` 是早期单链表草稿，保留用于对比学习。
+- `09-sort/02-exchange/bubble_sort_array_input.c` 是早期“输入数组 + 冒泡排序”练习，保留原始写法。
+- 仓库早期误提交的 `test.exe` 已移除，`.gitignore` 已忽略 `*.exe`、`*.o` 等编译产物。
+
+## 后续计划
+
+- 课程结束后拆分 `00-cpp-oop/`，按“类与对象、构造/析构、组合、继承、项目”整理。
+- 补充更多树、图、动态规划、字符串算法题。
+- 给重点算法补充输入输出样例和测试数据。
 
 ## License
 
